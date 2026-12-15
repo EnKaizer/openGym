@@ -21,11 +21,14 @@ import { isOn } from './modules.js'
 
 export const PAGES = {
   home: [
-    { id: 'recap', label: 'Your week' },
-    { id: 'recovery', label: 'Recovery tips', needs: 'health' },
-    { id: 'deload', label: 'Deload week' },
-    { id: 'challenges', label: 'Challenges' },
-    { id: 'checkin', label: 'Check in', needs: 'checkin' },
+    // `fold: true` (Liquid Glass, 2026-12): collapsed to one line until the person opens it for
+    // good in Customize, so Home leads with today's session and not with ten cards. A card opened
+    // that way is kept in S.layout.home.opened.
+    { id: 'recap', label: 'Your week', fold: true },
+    { id: 'recovery', label: 'Recovery tips', needs: 'health', fold: true },
+    { id: 'deload', label: 'Deload week', fold: true },
+    { id: 'challenges', label: 'Challenges', fold: true },
+    { id: 'checkin', label: 'Check in', needs: 'checkin', fold: true },
     // Settings → Look & Home has had a switch for this card since v1.3: it stays the one truth.
     { id: 'bodyweight', label: 'Body weight', legacy: 'showWeightCard', needs: 'body' },
     // Body measurements (Discord, tatito786891): new in 1.4.7. Shown or hidden is kept in its own
@@ -33,7 +36,7 @@ export const PAGES = {
     // is, not in S.layout.home.hidden: an older app rebuilds S.layout.home from the ids it knows on
     // every card it moves, which would drop the id and bring a hidden card back. A top-level field
     // it does not know rides along untouched (Object.assign over DEF) and syncs by its own stamp.
-    { id: 'measurements', label: 'Body measurements', legacy: 'showMeasureCard', needs: 'body' },
+    { id: 'measurements', label: 'Body measurements', legacy: 'showMeasureCard', needs: 'body', fold: true },
     { id: 'streak', label: 'Streak' },
   ],
   stats: [
@@ -143,7 +146,18 @@ export function layoutOf(S, page) {
   const only = v => [...new Set(list(v).filter(id => known.has(id)))]
   const hidden = only(raw.hidden)
   for (const c of PAGES[page] || []) if (c.legacy && S && S[c.legacy] === false && !hidden.includes(c.id)) hidden.push(c.id)
-  return { order: only(raw.order), hidden, folded: only(raw.folded).filter(id => !hidden.includes(id)) }
+  const opened = only(raw.opened)
+  const folded = only(raw.folded)
+  for (const c of PAGES[page] || []) if (c.fold && !opened.includes(c.id) && !folded.includes(c.id)) folded.push(c.id)
+  return { order: only(raw.order), hidden, folded: folded.filter(id => !hidden.includes(id)), opened }
+}
+
+/** The layout exactly as stored, without the built-in folds: what the person changed. */
+function storedLayout(S, page) {
+  const raw = (S && S.layout && S.layout[page]) || {}
+  const known = new Set((PAGES[page] || []).map(c => c.id))
+  const only = v => list(v).filter(id => known.has(id))
+  return { order: only(raw.order), hidden: only(raw.hidden), folded: only(raw.folded), opened: only(raw.opened) }
 }
 
 /** 'shown', 'folded' or 'hidden'. */
@@ -191,13 +205,17 @@ export function groupHidden(S, page, group) {
 
 /** True when the person changed anything on this page. */
 export function isCustom(S, page) {
-  const l = layoutOf(S, page)
-  return l.order.length > 0 || l.hidden.length > 0 || l.folded.length > 0 || (page === 'stats' && (linksOff(S).length > 0 || storedSections(S).length > 0))
+  const l = storedLayout(S, page)
+  const legacyOff = (PAGES[page] || []).some(c => c.legacy && S && S[c.legacy] === false)
+  return l.order.length > 0 || l.hidden.length > 0 || l.folded.length > 0 || l.opened.length > 0 || legacyOff || (page === 'stats' && (linksOff(S).length > 0 || storedSections(S).length > 0))
 }
 
 // The writers below change the draft `s` in place (useStore's update(s => …)).
 function slot(s, page) {
-  const l = layoutOf(s, page)
+  const l = storedLayout(s, page)
+  const legacyOff = (PAGES[page] || []).filter(c => c.legacy && s[c.legacy] === false).map(c => c.id)
+  l.hidden = [...new Set([...l.hidden, ...legacyOff])]
+  l.folded = l.folded.filter(id => !l.hidden.includes(id))
   s.layout = { ...(s.layout && typeof s.layout === 'object' ? s.layout : {}), [page]: l }
   return l
 }
@@ -234,6 +252,9 @@ export function setCardState(s, page, id, state) {
   const l = slot(s, page)
   l.hidden = l.hidden.filter(x => x !== id)
   l.folded = l.folded.filter(x => x !== id)
+  l.opened = l.opened.filter(x => x !== id)
+  // A card folded by default stays open only when it is marked so.
+  if (state === 'shown' && (PAGES[page] || []).find(c => c.id === id)?.fold) l.opened.push(id)
   const legacy = (PAGES[page] || []).find(c => c.id === id)?.legacy
   if (legacy) s[legacy] = state !== 'hidden'
   else if (state === 'hidden') l.hidden.push(id)

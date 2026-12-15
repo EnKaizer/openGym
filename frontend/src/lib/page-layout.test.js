@@ -4,6 +4,8 @@ import { mergeStates, stampEdits } from './sync-merge.ts'
 
 const ids = page => PAGES[page].map(c => c.id)
 
+const FOLDED_HOME = ['recap', 'recovery', 'deload', 'challenges', 'checkin', 'measurements']
+
 describe('page layout (Home and Stats, #1119)', () => {
   it('nothing stored is the page as it always was', () => {
     expect(arrange({}, 'home', ids('home'))).toEqual(ids('home'))
@@ -19,7 +21,7 @@ describe('page layout (Home and Stats, #1119)', () => {
     expect(cardState(s, 'home', 'streak')).toBe('folded')
     expect(arrange(s, 'home', ids('home'))).not.toContain('deload')
     setCardState(s, 'home', 'streak', 'hidden')
-    expect(layoutOf(s, 'home').folded).toEqual([])
+    expect(layoutOf(s, 'home').folded).not.toContain('streak')
     setCardState(s, 'home', 'streak', 'shown')
     expect(cardState(s, 'home', 'streak')).toBe('shown')
   })
@@ -57,7 +59,24 @@ describe('page layout (Home and Stats, #1119)', () => {
 
   it('ignores ids it does not know', () => {
     const s = { layout: { home: { order: ['nope', 'streak'], hidden: ['ghost'], folded: [7] } } }
-    expect(layoutOf(s, 'home')).toEqual({ order: ['streak'], hidden: [], folded: [] })
+    expect(layoutOf(s, 'home')).toEqual({ order: ['streak'], hidden: [], folded: FOLDED_HOME, opened: [] })
+  })
+
+  // Liquid Glass: Home leads with today's session; the extra cards start as one line each.
+  it('folds the extra Home cards by default, and keeps one opened in Customize open', () => {
+    const s = {}
+    expect(cardState(s, 'home', 'challenges')).toBe('folded')
+    expect(cardState(s, 'home', 'bodyweight')).toBe('shown')
+    expect(cardState(s, 'home', 'streak')).toBe('shown')
+    expect(isCustom(s, 'home')).toBe(false)
+    setCardState(s, 'home', 'challenges', 'shown')
+    expect(cardState(s, 'home', 'challenges')).toBe('shown')
+    expect(isCustom(s, 'home')).toBe(true)
+    setCardState(s, 'home', 'challenges', 'folded')
+    expect(cardState(s, 'home', 'challenges')).toBe('folded')
+    expect(s.layout.home.opened).toEqual([])
+    resetLayout(s, 'home')
+    expect(cardState(s, 'home', 'challenges')).toBe('folded')
   })
 
   it('the old body weight switch and the layout are one setting', () => {

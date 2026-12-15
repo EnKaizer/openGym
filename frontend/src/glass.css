@@ -1,0 +1,181 @@
+/* ============================================================================
+   Liquid Glass: the look over the design system in index.css
+   ----------------------------------------------------------------------------
+   Loaded after index.css (main.jsx), so every rule here wins on source order and
+   index.css keeps its own rules and tests untouched. Four ideas:
+
+   1. LIGHT BEHIND THE GLASS. The page ground carries two soft pools of colour (the
+      accent and a blue), painted once on a fixed layer behind everything. They are
+      plain gradients, so they cost nothing per scroll frame.
+   2. CONTENT IS TINTED, NOT BLURRED. Cards and grouped lists are a translucent fill
+      with a hairline of light on top. They sit on the gradient ground, so they need
+      no backdrop-filter of their own, which keeps Android scrolling smooth.
+   3. ONLY WHAT FLOATS IS GLASS. The tab bar, the workout header, the rest timer, the
+      toast and the sheets are real glass: blurred, saturated, edged with light.
+   4. ONE SHAPE LANGUAGE. Big radii (24 to 32 px) on surfaces, capsules for every
+      button and control.
+
+   Reduce Transparency and browsers without backdrop-filter get opaque fills (end of
+   this file), the same contract index.css keeps for its own frosted surfaces.
+   ========================================================================== */
+
+:root {
+  --glass-card: rgba(255,255,255,.065);
+  --glass-card-2: rgba(255,255,255,.10);
+  --glass-line: rgba(255,255,255,.11);
+  --glass-hi: rgba(255,255,255,.14);
+  --glass-bar: rgba(30,32,36,.58);
+  --glass-bar-line: rgba(255,255,255,.16);
+  --glass-sheet: rgba(22,23,26,.80);
+  --glass-shadow: 0 18px 40px -12px rgba(0,0,0,.55);
+  --glow-a: color-mix(in srgb, var(--acc) 22%, transparent);
+  --glow-b: rgba(61,123,255,.20);
+  --r-card: 24px;
+  --r-xl: 32px;
+}
+:root[data-theme="light"] {
+  --glass-card: rgba(255,255,255,.66);
+  --glass-card-2: rgba(255,255,255,.82);
+  --glass-line: rgba(255,255,255,.9);
+  --glass-hi: rgba(255,255,255,.95);
+  --glass-bar: rgba(255,255,255,.62);
+  --glass-bar-line: rgba(255,255,255,.85);
+  --glass-sheet: rgba(246,246,250,.86);
+  --glass-shadow: 0 18px 40px -14px rgba(30,40,60,.22);
+  --glow-a: color-mix(in srgb, var(--acc) 30%, transparent);
+  --glow-b: rgba(61,123,255,.16);
+}
+
+/* ------------------------------------------------------------ the ground -- */
+html::before{
+  content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(60vmax 60vmax at 105% -5%, var(--glow-a), transparent 60%),
+    radial-gradient(55vmax 55vmax at -15% 70%, var(--glow-b), transparent 60%);
+}
+@supports not (color: color-mix(in srgb, red 50%, blue)){
+  :root{--glow-a:rgba(163,230,53,.18)}
+  :root[data-theme="light"]{--glow-a:rgba(132,204,22,.22)}
+}
+
+/* ------------------------------------------------------- tinted surfaces -- */
+.card,.sect-b{
+  background:var(--glass-card);
+  box-shadow:inset 0 0 0 1px var(--glass-line),inset 0 1px 0 var(--glass-hi);
+  border-radius:var(--r-card);
+}
+.card{padding:18px}
+.today-row{background:var(--glass-card-2);border-radius:20px}
+/* A folded card (PageLayout.jsx) is one quiet line: the same glass, its name in the body weight. */
+.fold{margin-bottom:8px}
+.fold-h{background:var(--glass-card);box-shadow:inset 0 0 0 1px var(--glass-line);font-weight:500;color:var(--label-2);min-height:46px;padding:10px 18px}
+.fold.open .fold-h{color:var(--label)}
+.today-row:active{background:var(--glass-line)}
+.iconbtn{background:var(--glass-card-2);box-shadow:inset 0 0 0 1px var(--glass-line)}
+
+/* --------------------------------------------------------------- controls -- */
+.btn{border-radius:999px}
+.btn.primary{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 20px -10px var(--acc)}
+.seg{border-radius:999px;padding:3px}
+.seg-sel{border-radius:999px;top:3px;bottom:3px;inset-inline-start:3px;width:calc((100% - 6px)/var(--n))}
+.seg.seg-scroll>button{border-radius:999px}
+.chip,.tag{border-radius:999px}
+
+/* ---------------------------------------------------------------- titles -- */
+.hdr h1{font-weight:700}
+
+/* --------------------------------------------- the floating tab bar -- */
+/* A capsule that floats above the page instead of a bar glued to the edge. The Start disc sits
+   inside it, level with the tabs; the tab you are on wears a pill of light. */
+#tabbar{
+  inset-inline-start:12px;inset-inline-end:12px;bottom:calc(8px + var(--sab));
+  align-items:center;padding:6px;border-top:0;border-radius:999px;
+  background:var(--glass-bar);
+  -webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);
+  box-shadow:inset 0 0 0 1px var(--glass-bar-line),inset 0 1px 0 var(--glass-hi),var(--glass-shadow);
+}
+:root[data-theme="light"] #tabbar{background:var(--glass-bar)}
+#tabbar button{padding:6px 0 5px;border-radius:999px;min-height:52px;justify-content:center;transition:color var(--fast),background var(--fast)}
+#tabbar button.on:not(.start){background:var(--glass-card-2)}
+#tabbar button.start{margin-top:0}
+#tabbar button.start .cir{width:44px;height:44px;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 16px -6px var(--acc)}
+/* the word under the disc is still the button's name, read but not drawn */
+#tabbar button.start>span:not(.cir):not(.tab-time){position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#tabbar button.start .cir .icn{font-size:1.375rem}
+#tabbar button.start .tab-time{display:block;font-size:var(--fs-caption2)}
+#tabbar button.start:has(.tab-time) .cir{width:34px;height:34px}
+#tabbar .tab-dot{box-shadow:0 0 0 2px transparent}
+@media (min-width:700px){
+  #tabbar{left:50%;right:auto;bottom:16px;width:520px;border-radius:999px;padding:6px}
+  #tabbar button.start{margin-top:0}
+}
+
+/* ------------------------------------------------------ floating glass -- */
+.whdr.stick,.stats-index,body::before{
+  background:var(--bg);background:color-mix(in srgb,var(--bg) 72%,transparent);
+  -webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);
+}
+#timer{
+  border-radius:28px;
+  background:var(--glass-bar);
+  -webkit-backdrop-filter:saturate(180%) blur(28px);backdrop-filter:saturate(180%) blur(28px);
+  box-shadow:inset 0 0 0 1px var(--glass-bar-line),inset 0 1px 0 var(--glass-hi),var(--glass-shadow);
+}
+#toast{
+  border-radius:999px;
+  background:var(--glass-bar);
+  -webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);
+  box-shadow:inset 0 0 0 1px var(--glass-bar-line),var(--glass-shadow);
+}
+.sheet{
+  background:var(--glass-sheet);
+  -webkit-backdrop-filter:saturate(180%) blur(30px);backdrop-filter:saturate(180%) blur(30px);
+  box-shadow:inset 0 1px 0 var(--glass-hi),0 -10px 40px -10px rgba(0,0,0,.45);
+}
+.mback{background:rgba(0,0,0,.32)}
+
+/* ------------------------------------------------------- home: the hero -- */
+/* Today's session is the first thing on Home and the only loud one: its name large, its Start a
+   full-width capsule, and the other way in (Choose a different workout) quiet below. The row
+   keeps its markup (Home.jsx), so it stays one tap target; only its shape changes here. */
+.home-hero{padding:20px}
+.home-hero .today-row{flex-direction:column;align-items:stretch;gap:16px;margin:0;padding:0;background:none;border-radius:0}
+.home-hero .today-row:active{background:none}
+.home-hero .today-row+.today-row{margin-top:14px;padding-top:14px;border-top:1px solid var(--glass-line)}
+.home-hero .today-row .lrow-i{width:40px;height:40px;border-radius:14px}
+.home-hero .today-row .lbl2{font-weight:500;color:var(--acc-ink)}
+.home-hero .today-row .ttl{font-size:1.625rem;font-weight:700;letter-spacing:-.025em;line-height:1.15;-webkit-line-clamp:3;line-clamp:3}
+.home-hero .today-row>.row:last-child,.home-hero .today-row>.tag{width:100%}
+.home-hero .today-row .mini-bm,.home-hero .today-row>.row:last-child>:not(.tag){display:none}
+.home-hero .today-row .tag{
+  flex:1;display:flex;align-items:center;justify-content:center;min-height:54px;padding:0 20px;
+  border-radius:999px;font-size:var(--fs-body);font-weight:600;text-transform:none;
+}
+.home-hero .today-row .tag.acc{background:var(--acc);color:var(--on-acc);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 20px -10px var(--acc)}
+.home-hero .today-row:active .tag.acc{background:var(--acc-2)}
+.home-hero .today-row>.chev{display:none}
+.home-hero .today-split .tag{min-height:44px}
+.home-hero>div:has(>.btn.ghost){margin-top:8px!important}
+.home-week .wday{border-radius:999px}
+.home-week .wkleft{text-align:center;margin-top:8px}
+
+/* --------------------------------------------------- translucency fallbacks -- */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  #tabbar,:root[data-theme="light"] #tabbar{background:var(--bg-el)}
+  #timer{background:var(--surface-raised)}
+  #toast{background:var(--surface-2)}
+  .sheet{background:var(--bg-el)}
+  .whdr.stick,.stats-index,body::before{background:var(--bg)}
+}
+@media (prefers-reduced-transparency: reduce){
+  html::before{display:none}
+  #tabbar,#timer,#toast,.sheet,.whdr.stick,.stats-index,body::before{-webkit-backdrop-filter:none;backdrop-filter:none}
+  #tabbar,:root[data-theme="light"] #tabbar{background:var(--bg-el)}
+  #timer{background:var(--surface-raised)}
+  #toast{background:var(--surface-2)}
+  .sheet{background:var(--bg-el)}
+  .whdr.stick,.stats-index,body::before{background:var(--bg)}
+  .card,.sect-b{background:var(--surface)}
+  .today-row,.iconbtn{background:var(--surface-2)}
+  .fold-h{background:var(--surface)}
+}
