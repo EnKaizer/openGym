@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -10,7 +10,7 @@
   try {
     var s = JSON.parse(localStorage.getItem('gym_state_v1') || '{}');
     var browserLang = (navigator.language || '').slice(0, 2).toLowerCase().replace('iw', 'he');
-    var l = s.lang || (browserLang === 'ar' || browserLang === 'fa' || browserLang === 'he' ? browserLang : 'en');
+    var l = s.lang || (browserLang === 'ar' || browserLang === 'fa' || browserLang === 'he' ? browserLang : 'pt-BR');
     document.documentElement.lang = l;
     document.documentElement.dir = l === 'ar' || l === 'fa' || l === 'he' ? 'rtl' : 'ltr';
   } catch (e) {}
