@@ -39,20 +39,22 @@ export const PAGES = {
     { id: 'measurements', label: 'Body measurements', legacy: 'showMeasureCard', needs: 'body', fold: true },
     { id: 'streak', label: 'Streak' },
   ],
+  // Stats leads with the totals, the streak, recent workouts, body weight and lift progress; the
+  // deeper cards start folded (Liquid Glass, the same `fold` as Home's).
   stats: [
     { id: 'totals', label: 'Totals', group: 'overview' },
     { id: 'streak', label: 'Streak', group: 'overview', needs: 'motivation' },
-    { id: 'challenges', label: 'Challenges', group: 'overview', needs: 'motivation' },
-    { id: 'dailyform', label: 'Daily form', group: 'overview', needs: 'health' },
-    { id: 'cardio', label: 'Cardio', group: 'overview' },
-    { id: 'activity', label: 'Activity', group: 'overview' },
+    { id: 'challenges', label: 'Challenges', group: 'overview', needs: 'motivation', fold: true },
+    { id: 'dailyform', label: 'Daily form', group: 'overview', needs: 'health', fold: true },
+    { id: 'cardio', label: 'Cardio', group: 'overview', fold: true },
+    { id: 'activity', label: 'Activity', group: 'overview', fold: true },
     { id: 'recent', label: 'Recent workouts', group: 'overview' },
     { id: 'bodyweight', label: 'Body weight', group: 'body', needs: 'body' },
     { id: 'progress', label: 'Exercise progress', group: 'lifts' },
     { id: 'muscles', label: 'Sets per muscle', group: 'lifts' },
-    { id: 'strength', label: 'Strength levels', group: 'lifts', needs: 'strength' },
+    { id: 'strength', label: 'Strength levels', group: 'lifts', needs: 'strength', fold: true },
     { id: 'effort', label: 'Effort', group: 'effort', needs: 'effort' },
-    { id: 'time', label: 'Time per exercise', group: 'effort' },
+    { id: 'time', label: 'Time per exercise', group: 'effort', fold: true },
     // The list of pages behind Stats (Journal, Tools, …): under Body, or at the end of Lifts when
     // the Body module is off. Its rows can be switched off one by one too (STATS_LINKS).
     { id: 'links', label: 'More', group: S => (isOn(S, 'body') ? 'body' : 'lifts') },

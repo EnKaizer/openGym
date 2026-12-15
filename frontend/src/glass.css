@@ -65,6 +65,8 @@ html::before{
   border-radius:var(--r-card);
 }
 .card{padding:18px}
+/* on the light ground white glass needs a soft shadow to read as a surface */
+:root[data-theme="light"] .card,:root[data-theme="light"] .sect-b{box-shadow:inset 0 0 0 1px var(--glass-line),0 8px 24px -16px rgba(30,40,60,.28)}
 .today-row{background:var(--glass-card-2);border-radius:20px}
 /* A folded card (PageLayout.jsx) is one quiet line: the same glass, its name in the body weight. */
 .fold{margin-bottom:8px}
@@ -158,6 +160,30 @@ html::before{
 .home-hero>div:has(>.btn.ghost){margin-top:8px!important}
 .home-week .wday{border-radius:999px}
 .home-week .wkleft{text-align:center;margin-top:8px}
+
+/* ------------------------------------------------ workout: one set at a time -- */
+/* The set to do next (Workout.jsx curSetOf) stands on a pill of light, its numbers a size up;
+   the sets around it stay where they are, quieter, so the eye lands on one row. */
+.setrow.cur,.setrow-side.cur{
+  background:var(--glass-card-2);border-radius:18px;
+  box-shadow:inset 0 0 0 1px var(--glass-line);
+  padding-inline:6px;
+}
+/* A set row's front face is opaque so the copy and delete panes stay under it; at rest the panes
+   are closed, so the face can let the card's glass through and only turns solid while it moves. */
+.swrow:not(.dragging):not(.go-del):not(.go-cp):not(.flash):not(.flash-red) .swfront{background:transparent}
+.setrow.cur+.setrow::before,.setrow+.setrow.cur::before{display:none}
+.setrow:not(.cur):not(.done) .stp .num{color:var(--label-2)}
+.setrow.cur .chk{box-shadow:inset 0 0 0 2px var(--acc)}
+@media (min-width:375px){
+  .setrow.cur:not(.eff3) .stp.w{--num:calc(58px * var(--num-k))}
+  .setrow.cur:not(.eff3) .stp.r{--num:calc(46px * var(--num-k))}
+  .setrow.cur:not(.eff3) .stp .num{font-size:min(var(--fs-title3), calc(20px * 1.12));font-weight:700}
+  .setrow.cur.eff3 .stp.w{--num:calc(50px * var(--num-k))}
+  .setrow.cur.eff3 .stp.r{--num:calc(36px * var(--num-k))}
+  .setrow.cur.eff3 .stp .num{font-size:min(var(--fs-body), calc(17px * 1.12));font-weight:700}
+}
+.ex-media,.exmedia,.wk-media{border-radius:28px;overflow:hidden}
 
 /* --------------------------------------------------- translucency fallbacks -- */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
