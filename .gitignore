@@ -56,3 +56,5 @@ frontend/ios/App/WatchCore/.build/
 /dist/
 .wrangler/
 .taste-skill/
+# MediaPipe WASM and pose models, put there by frontend/scripts/mediapipe-assets.mjs
+frontend/public/mediapipe/

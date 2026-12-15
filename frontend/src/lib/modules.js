@@ -34,6 +34,9 @@ export const MODULES = [
     desc: 'Log sets from your wrist on an Apple Watch, Wear OS, Garmin or Zepp watch.' },
   { id: 'checkin', group: 'training', icon: 'qr', tint: 'var(--blue)', title: 'Gym check-in',
     desc: 'Your membership codes on Home, and NFC stickers that start a workout.' },
+  // Experimental, off until switched on (isOn below) and outside "Everything".
+  { id: 'camreps', group: 'training', icon: 'camera', tint: 'var(--green)', title: 'Camera squat check (experimental)',
+    desc: 'Film your squats: each rep is counted and gets a score.' },
   { id: 'body', group: 'body', icon: 'scale', tint: 'var(--teal)', title: 'Body',
     desc: 'Weigh-ins, measurements, progress photos and your weight goal.' },
   { id: 'health', group: 'body', icon: 'heart', tint: 'var(--red)', title: 'Health',
@@ -58,12 +61,15 @@ export const GROUPS = [
   { id: 'extras', title: 'Extras' },
 ]
 
+// Experimental modules: off until someone switches them on, and in no preset.
+const OFF_BY_DEFAULT = new Set(['camreps'])
+
 /* The presets, smallest first. Each names the modules it turns on; every other one is off. */
 const TRAINING = ['effort', 'plates', 'watch']
 export const PRESETS = [
   { id: 'training', title: 'Just training', desc: 'Log, plan, progress. Nothing else on the screen.', on: TRAINING },
   { id: 'body', title: 'Training and body', desc: 'Plus weigh-ins, measurements, photos and your health apps.', on: [...TRAINING, 'strength', 'body', 'health'] },
-  { id: 'all', title: 'Everything', desc: 'Streaks, the Coach, themes, the lot.', on: MODULE_IDS },
+  { id: 'all', title: 'Everything', desc: 'Streaks, the Coach, themes, the lot.', on: MODULE_IDS.filter(id => !OFF_BY_DEFAULT.has(id)) },
 ]
 export const PRESET = Object.fromEntries(PRESETS.map(p => [p.id, p]))
 
@@ -84,6 +90,7 @@ export function isOn(S, id) {
   if (typeof v === 'boolean') return v
   // Before 1.4.4 the check-in had its own switch in Look & Home; it decides until Modules does.
   if (id === 'checkin') return S?.checkIn !== false
+  if (OFF_BY_DEFAULT.has(id)) return false
   return true
 }
 
