@@ -6,7 +6,7 @@
 // and the narrowest knee spread of the rep (front view).
 //
 // push(frame, tMs) takes one frame, or null when the body isn't seen, and returns its events:
-//   { type: 'ready' }   standing in full view for readyMs: counting starts
+//   { type: 'ready' }   in full view for readyMs, standing tall at least once: counting starts
 //   { type: 'rep', rep } a rep finished: the knee came back above upAt
 //   { type: 'lost' } / { type: 'found' }   key points gone for lostMs / back again
 // The gap between downAt and upAt (hysteresis) keeps a wobble from counting twice; a dip shorter
@@ -14,7 +14,7 @@
 import type { SquatFrame } from './geometry.ts'
 
 export const COUNTER_DEFAULTS = Object.freeze({ downAt: 110, upAt: 150, minRepMs: 600, readyMs: 2000, lostMs: 1000, alpha: 0.5 })
-export type CounterOptions = Partial<typeof COUNTER_DEFAULTS>
+export type CounterOptions = Partial<Record<keyof typeof COUNTER_DEFAULTS, number>>
 
 export interface Rep {
   n: number
@@ -69,12 +69,16 @@ export function createRepCounter(options: CounterOptions = {}) {
     if (phase === 'lost') { phase = resume; events.push({ type: 'found' }) }
 
     if (phase === 'setup') {
-      if (smooth < o.upAt) { visibleSince = null; return events }
+      // Seen steadily for readyMs, standing tall at least once in that time (the yardsticks are
+      // taken standing). Not standing the whole time: people often start moving before the
+      // camera is ready, and a set filmed from its middle still counts from the next rep.
       if (visibleSince == null) visibleSince = t
-      legRef = ema(legRef, m.legLen)
-      if (m.heelY != null) heelRef = ema(heelRef, m.heelY)
-      topKnee = Math.max(topKnee, smooth)
-      if (t - visibleSince >= o.readyMs) { phase = 'up'; events.push({ type: 'ready' }) }
+      if (smooth >= o.upAt) {
+        legRef = ema(legRef, m.legLen)
+        if (m.heelY != null) heelRef = ema(heelRef, m.heelY)
+        topKnee = Math.max(topKnee, smooth)
+      }
+      if (t - visibleSince >= o.readyMs && legRef != null) { phase = 'up'; events.push({ type: 'ready' }) }
       return events
     }
 

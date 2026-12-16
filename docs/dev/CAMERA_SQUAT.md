@@ -32,20 +32,24 @@ and `build:mobile` run it first). The picture is read and dropped, never saved.
 
 | Check | View | Measured | Full marks | Zero | Weight |
 |---|---|---|---|---|---|
-| Depth | both | hip height over the knee at the bottom, in standing leg lengths | ≤ 0.03 | ≥ 0.25 | 3 |
+| Depth | both | hip height over the knee at the bottom, in standing leg lengths | ≤ 0.1 (front, 3D: 0.22) | ≥ 0.3 (front: 0.4) | 3 |
 | Knees in | front | knee spread ÷ ankle spread, narrowest during the rep | ≥ 0.90 | ≤ 0.65 | 3 |
 | Chest (torso lean) | side | shoulder-hip line from vertical at the bottom | ≤ 50° | ≥ 70° | 2 |
-| Heels | both | heel lift over standing height, in leg lengths | ≤ 0.03 | ≥ 0.08 | 1 |
-| Standing tall | both | knee signal standing before the rep | ≥ 165° | ≤ 150° | 1 |
+| Heels | side | heel lift over standing height, in leg lengths | ≤ 0.03 | ≥ 0.08 | 1 |
+| Standing tall | both | knee signal standing before the rep | ≥ 165° (front, 3D: 150°) | ≤ 150° (front: 135°) | 1 |
 
 Each check is graded on a straight line between "full marks" and "zero", and the score is the
 weighted average of the checks the view can see (a check it cannot see is left out, not passed).
-The tip is the check that cost the most points. Thresholds are starting points and need tuning
-against real recordings.
+The tip is the check that cost the most points. Thresholds were checked on filmed sets
+(CAMERA_MOVEMENT.md, "Calibration"): side-on depth is full marks at 0.1, front-on at 0.22 in 3D,
+and from the front standing tall is 150° on the 3D angle.
 
-**Views.** From the side the knee's real angle drives the counter. From the front that angle
-barely changes, so the counter reads how far the hip has come down toward the knee against the
-shin's length, mapped to the same scale (about 180° standing, 90° at thighs level). On Auto, the
+**Views.** From the side the knee's angle in the picture drives the counter. From the front that
+angle barely changes in the picture, so the counter reads the knees' true 3D angle off MediaPipe's
+world points (about 155° standing; down under 125°, up over 140°), and depth is read in 3D too.
+Without world points it falls back to how far the hip has come down toward the knee against the
+shin's length. Counting starts once the body has been seen for two seconds and stood tall at least
+once, so a set started mid-movement still counts from its next rep. On Auto, the
 view is guessed while the person stands still (shoulders and hips wide apart next to the torso's
 height means front) and kept once counting starts.
 
@@ -64,6 +68,5 @@ MediaPipe (`@mediapipe/tasks-vision` and the Pose Landmarker models) is Apache-2
 
 ## Next
 
-- Record real sets (side and front, a few people, phones) and tune the thresholds on them.
 - Show the score next to the set as its own field, not only in the note, and chart it over time.
 - Every other movement now runs on the movement engine: docs/dev/CAMERA_MOVEMENT.md.

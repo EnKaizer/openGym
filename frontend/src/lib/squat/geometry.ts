@@ -22,19 +22,22 @@ export const LEG = {
 } as const
 
 /** What one frame says about the squat. `knee` is the signal reps are counted on, in degrees:
- *  about 180 standing, 90 at thighs level. From the side it is the knee's real angle; from the
- *  front, where that angle hardly changes, it is read off how far the hip has come down to the
- *  knee (frontKneeSignal). */
+ *  about 180 standing, 90 at thighs level. From the side it is the knee's angle in the picture.
+ *  From the front, where that angle hardly changes in the picture, it is the knees' true 3D angle
+ *  off MediaPipe's world points (both knees averaged; about 155 standing), or, without world
+ *  points, read off how far the hip has come down to the knee (frontKneeSignal). */
 export interface SquatFrame {
   view: View
   side: Side | null
   knee: number
   /** Torso lean from vertical in degrees; side view only, null when the shoulder is unsure. */
   torsoLean: number | null
+  /** Heights, y growing downward: in the picture, or in metres from the front with world points
+   *  (the four below are always in the same units, so their ratios hold either way). */
   hipY: number
   kneeY: number
   heelY: number | null
-  /** Hip to knee to ankle, in the picture. */
+  /** Hip to knee to ankle. */
   legLen: number
   /** Front view: knee spread over ankle spread. Under 1 the knees are inside the feet. */
   kneeRatio: number | null
@@ -112,7 +115,16 @@ function sideMetrics(lm: Landmark[], aspect: number): SquatFrame | null {
   }
 }
 
-function frontMetrics(lm: Landmark[], aspect: number): SquatFrame | null {
+/** The angle at b in 3D, degrees. */
+function angle3(a: Landmark, b: Landmark, c: Landmark): number | null {
+  const u = [a.x - b.x, a.y - b.y, a.z - b.z], w = [c.x - b.x, c.y - b.y, c.z - b.z]
+  const nu = Math.hypot(u[0]!, u[1]!, u[2]!), nw = Math.hypot(w[0]!, w[1]!, w[2]!)
+  if (!(nu > 0 && nw > 0)) return null
+  const cos = (u[0]! * w[0]! + u[1]! * w[1]! + u[2]! * w[2]!) / (nu * nw)
+  return Math.acos(Math.max(-1, Math.min(1, cos))) * 180 / Math.PI
+}
+
+function frontMetrics(lm: Landmark[], aspect: number, world: Landmark[] | null): SquatFrame | null {
   const legs = (['left', 'right'] as const).map(s => ({
     hip: pointOf(lm, LEG[s].hip, aspect), knee: pointOf(lm, LEG[s].knee, aspect),
     ankle: pointOf(lm, LEG[s].ankle, aspect), heel: pointOf(lm, LEG[s].heel, aspect),
@@ -121,20 +133,41 @@ function frontMetrics(lm: Landmark[], aspect: number): SquatFrame | null {
   if (!legs.every(l => ok(l.hip) && ok(l.knee) && ok(l.ankle))) return null
   const [L, R] = legs as [{ hip: P; knee: P; ankle: P; heel: P | null }, { hip: P; knee: P; ankle: P; heel: P | null }]
   const hipY = (L.hip.y + R.hip.y) / 2, kneeY = (L.knee.y + R.knee.y) / 2, ankleY = (L.ankle.y + R.ankle.y) / 2
+  const ankleSpread = Math.abs(L.ankle.x - R.ankle.x)
+  const kneeRatio = ankleSpread > 0 ? Math.abs(L.knee.x - R.knee.x) / ankleSpread : null
+  const heels = [L.heel, R.heel].filter(ok)
+  // With world points the signal is the knees' 3D angle and the heights (depth, heel lift) are
+  // read in metres, so the camera's tilt no longer shrinks the thigh. Tested on filmed squats
+  // (scripts/calibration): a phone at chest height saw the hip barely drop toward the knee in the
+  // picture while the 3D angle followed every rep.
+  if (world && world.length === lm.length) {
+    const w = (s: Side, k: keyof typeof LEG.left) => world[LEG[s][k]]!
+    const kl = angle3(w('left', 'hip'), w('left', 'knee'), w('left', 'ankle'))
+    const kr = angle3(w('right', 'hip'), w('right', 'knee'), w('right', 'ankle'))
+    if (kl != null && kr != null) {
+      const mid = (k: keyof typeof LEG.left) => (w('left', k).y + w('right', k).y) / 2
+      const d3 = (a: Landmark, b: Landmark) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)
+      return {
+        view: 'front', side: null, knee: (kl + kr) / 2, torsoLean: null, hipY: mid('hip'), kneeY: mid('knee'),
+        // World heights are measured from the hips, which drop on every rep: no heel reading.
+        heelY: null,
+        legLen: (['left', 'right'] as const).reduce((sum, s) => sum + d3(w(s, 'hip'), w(s, 'knee')) + d3(w(s, 'knee'), w(s, 'ankle')), 0) / 2,
+        kneeRatio,
+      }
+    }
+  }
   const knee = frontKneeSignal(hipY, kneeY, ankleY)
   if (knee == null) return null
-  const ankleSpread = Math.abs(L.ankle.x - R.ankle.x)
-  const heels = [L.heel, R.heel].filter(ok)
   return {
     view: 'front', side: null, knee, torsoLean: null, hipY, kneeY,
     heelY: heels.length ? heels.reduce((s, h) => s + h.y, 0) / heels.length : null,
     legLen: (dist(L.hip, L.knee) + dist(L.knee, L.ankle) + dist(R.hip, R.knee) + dist(R.knee, R.ankle)) / 2,
-    kneeRatio: ankleSpread > 0 ? Math.abs(L.knee.x - R.knee.x) / ankleSpread : null,
+    kneeRatio,
   }
 }
 
 /** One frame read as `view`; null when the points it needs are not seen well enough. */
-export function frameMetrics(lm: Landmark[] | null, view: View, aspect = 1): SquatFrame | null {
+export function frameMetrics(lm: Landmark[] | null, view: View, aspect = 1, world: Landmark[] | null = null): SquatFrame | null {
   if (!Array.isArray(lm) || lm.length < 33) return null
-  return view === 'front' ? frontMetrics(lm, aspect) : sideMetrics(lm, aspect)
+  return view === 'front' ? frontMetrics(lm, aspect, world) : sideMetrics(lm, aspect)
 }

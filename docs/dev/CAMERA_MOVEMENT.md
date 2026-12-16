@@ -35,8 +35,7 @@ many of them the camera sees right now ("33 de 33 pontos do corpo rastreados").
   40 %; the frames just after still belong to it, so a lockout finishing a deadlift counts.
 
 What 33 body points cannot see is not judged at all: the curve of the spine, the grip, the bar
-itself, the breathing. Thresholds follow common coaching cues and are starting points, to be tuned
-on real recordings.
+itself, the breathing. Thresholds follow common coaching cues, checked on filmed sets (below).
 
 ## How it works
 
@@ -91,6 +90,49 @@ mobility, rehab, Pilates, combat, Olympic lifts, cardio machines, carries and wa
 throws, twists and rotations, one-leg balance work, two movements in one ("squat to press"), and a
 rep exercise done as a still hold. A score that means nothing is worse than none.
 
+## Calibration on filmed sets
+
+The engine was played over 1,042 filmed sets with good and bad form: "A Multi-View Raw Video
+Dataset of Seven Fitness Exercises with Good/Bad Form Labels" (Mendeley Data v3,
+doi:10.17632/kgbb3yn47p.3, CC BY 4.0; 26 people, front, side and diagonal). The videos stay off the
+repository: `frontend/scripts/calibration/` turns them into 33-point tracks and replays the tracks
+through the same code the phone runs, smoothing included (README there). The tracks themselves
+are on the fork's `calibration-tracks` branch.
+
+What changed (December 2026):
+
+- **Squats were not counted.** The counter waited for two seconds of standing still before the
+  first rep, and the sets started mid-movement; it now starts once the body has been seen for two
+  seconds and stood tall at least once. From the front the hip barely dropped toward the knee in
+  the picture, so the front view now counts on the knees' 3D angle from the world points and
+  reads depth in 3D. 0 reps a set before, 11 to 12 now, front and side.
+- **Good form lost points.** Where people with good form routinely missed a mark, because
+  MediaPipe reads a joint a little short (a straight arm near 155 to 165°, the hip point above the
+  crease), the mark moved to what good form measured: curl squeeze and elbow drift, push-up depth,
+  lockout and head line, overhead press lockout, row head line, triceps extension, squat depth,
+  the lowering pace (400 ms). Push-up body line and head only count from the side.
+- **Overhead triceps extension**: the elbow behind the head is half hidden, so upper arm drift is
+  loose and weighs less.
+
+Score of good and bad sets in the views each exercise asks for (median score per rep; AUC is how
+often a good rep outscores a bad one, 0.5 a coin toss):
+
+| Exercise, view | Good before → after | Bad after | AUC before → after |
+|---|---|---|---|
+| Squat, side | no reps → 86 | 85 | - → 0.57 |
+| Squat, front | no reps → 93 | 76 | - → 0.67 |
+| Curl, side | 72 → 94 | 87 | 0.58 → 0.62 |
+| Curl, front | 63 → 87 | 79 | 0.68 → 0.67 |
+| Push-up, side | 78 → 94 | 88 | 0.57 → 0.64 |
+| Overhead press, front | 89 → 93 | 92 | 0.59 → 0.56 |
+| Row, side | 85 → 92 | 84 | 0.63 → 0.62 |
+| Triceps overhead, side | 42 → 83 | 80 | 0.53 → 0.56 |
+
+What it does not show: the dataset's "bad" sets mix several faults, often ones 33 points cannot
+see (grip, wrist, breathing), so a check that separates good from bad only a little is not
+necessarily wrong. Separating good from bad better needs recordings labelled by fault. The
+dataset has none of the other 30 patterns; they keep the coaching values.
+
 ## Words
 
 The camera's coaching lines are in `movement-locales/pt.ts` (pt and pt-BR) with English as the
@@ -106,6 +148,7 @@ Vogel (CHI 2012).
 
 ## Next
 
-- Record real sets of the most common lifts (a few people, side and front) and tune the thresholds.
+- Recordings labelled by fault (knees caving, hips sagging...) to tune each check on its own, and
+  sets of the patterns the dataset lacks (deadlift, lunge, bench, pull-up).
 - Yoga and stretch holds against a reference pose, once there are reference recordings.
 - The score as its own field on the set, charted over time.
