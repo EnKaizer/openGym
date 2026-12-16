@@ -185,12 +185,42 @@ html::before{
 }
 .ex-media,.exmedia,.wk-media{border-radius:28px;overflow:hidden}
 
+/* ---------------------------------------- lists, search and dialogs (stage 2) -- */
+/* Plan, Exercises and Settings: rows and fields take the same glass as the cards, search is a
+   capsule, and a dialog floats as glass like a sheet does. */
+.item{background:var(--glass-card);box-shadow:inset 0 0 0 1px var(--glass-line),inset 0 1px 0 var(--glass-hi);border-radius:20px}
+.item:not(.tap-host):active{background:var(--glass-card-2)}
+.search .input,.searchf .field,
+:root[data-theme="light"] .search .input,:root[data-theme="light"] .searchf .field{
+  border-radius:999px;background:var(--glass-card-2);box-shadow:inset 0 0 0 1px var(--glass-line);
+}
+.search-row>.ex-view-btn{border-radius:999px;background:var(--glass-card-2);box-shadow:inset 0 0 0 1px var(--glass-line)}
+.center,:root[data-theme="light"] .center{
+  border-radius:28px;background:var(--glass-sheet);
+  -webkit-backdrop-filter:saturate(180%) blur(30px);backdrop-filter:saturate(180%) blur(30px);
+  box-shadow:inset 0 0 0 1px var(--glass-bar-line),inset 0 1px 0 var(--glass-hi),0 20px 60px -12px rgba(0,0,0,.5);
+}
+/* a sheet's own grouped lists sit on glass already: a step lighter so they still read as groups */
+.sheet .sect-b,.sheet .card{background:var(--glass-card-2)}
+
+/* ----------------------------------------------- workout: one set at a time -- */
+/* Only the set to do next keeps its − and + buttons. The sets before and after it read as a
+   plain "70  10" line: still a field you can tap to type a correction, no longer a row of
+   controls competing with the one you are about to lift. With every set ticked, all are plain. */
+.setrow:not(.cur) .stp.w>button,.setrow:not(.cur) .stp.r>button{display:none}
+.setrow:not(.cur){padding-block:2px}
+.setrow:not(.cur) .stp.w,.setrow:not(.cur) .stp.r{background:none;box-shadow:inset 0 0 0 1px var(--glass-line)}
+.setrow:not(.cur) .stp.w,.setrow:not(.cur) .stp.r{--btn-floor:0px}
+.setrow-side:not(.cur) .stp.w>button,.setrow-side:not(.cur) .stp.r>button{display:none}
+
 /* --------------------------------------------------- translucency fallbacks -- */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   #tabbar,:root[data-theme="light"] #tabbar{background:var(--bg-el)}
   #timer{background:var(--surface-raised)}
   #toast{background:var(--surface-2)}
   .sheet{background:var(--bg-el)}
+  .center{background:var(--surface-raised)}
+  :root[data-theme="light"] .center{background:#fff}
   .whdr.stick,.stats-index,body::before{background:var(--bg)}
 }
 @media (prefers-reduced-transparency: reduce){
@@ -204,4 +234,8 @@ html::before{
   .card,.sect-b{background:var(--surface)}
   .today-row,.iconbtn{background:var(--surface-2)}
   .fold-h{background:var(--surface)}
+  .item{background:var(--surface)}
+  .search .input,.searchf .field{background:var(--surface-2)}
+  .center{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--surface-raised)}
+  :root[data-theme="light"] .center{background:#fff}
 }
