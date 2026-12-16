@@ -41,6 +41,7 @@ import { FastingLine } from '../components/SisterApps.jsx'
 import { ChallengesCard } from '../components/Challenges.jsx'
 import { MeasurementsCard } from '../components/MeasurementsCard.jsx'
 import { isOn } from '../lib/modules.js'
+import { camT } from '../lib/movement/copy.ts'
 import { Arranged, CustomizeLink } from '../components/PageLayout.jsx'
 
 // Home = what to do now + a quick glance. Deep charts & history live in Stats.
@@ -241,6 +242,14 @@ export default function Home() {
       </div>}
       <SeasonDeco spot="home-hero" />
     </div>
+
+    {/* The camera form check (views/MovementCheck.tsx): pick an exercise, film a few reps, get a
+        score and tips. Right under today's session, one tap away, since it is why many open the app. */}
+    {on('camreps') && <div className="card tap-host form-check-card">
+      <CardHead icon="camera" tint="var(--live, var(--acc))" eyebrow={camT('Camera form check')} title={camT('Check my form')}
+        open={{ onClick: () => nav('/camera-check') }} action={<Icon name="chevronRight" className="chev" />} />
+      <div className="small dim">{camT('Film a few reps and get a score with tips.')}</div>
+    </div>}
 
     <div className="card home-week">
       {/* A running programme (lib/programmes.js) wrote this week's plan: where it stands, one tap from its screen. */}

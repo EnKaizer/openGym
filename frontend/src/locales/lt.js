@@ -6178,6 +6178,8 @@ export default {
   "{0} reps, average score {1}": "Pakartojimų: {0}, vidutinis įvertinimas {1}",
   "Camera angle": "Kameros kampas",
   "Camera squat check (experimental)": "Pritūpimo patikra kamera (eksperimentinė)",
+  "Camera form check": "Technikos patikra kamera",
+  "Pick an exercise, film a few reps, and get a score and tips for each one.": "Pasirink pratimą, nufilmuok kelis pakartojimus ir gauk kiekvieno įvertinimą bei patarimų.",
   "Clean rep.": "Švarus pakartojimas.",
   "Depth": "Gylis",
   "Film your squats: each rep is counted and gets a score.": "Nufilmuok savo pritūpimus: kiekvienas pakartojimas suskaičiuojamas ir įvertinamas.",

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // From jpodlasnisky/openGym, branch feat/camera-reps (AGPL-3.0-or-later).
-// The squat check is reached only with the experimental camreps module on (lib/modules.js).
+// The camera check is reached with the camreps module on, as it is by default (lib/modules.js).
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -41,8 +41,8 @@ afterEach(() => {
 })
 
 describe('the squat check route', () => {
-  it('route is absent while camreps is off', async () => {
-    await start({})
+  it('route is absent while camreps is switched off', async () => {
+    await start({ camreps: false })
     await go('#/squat-check')
     await appear(() => window.location.hash === '#/home')
     expect(window.location.hash).toBe('#/home')

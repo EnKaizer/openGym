@@ -6229,6 +6229,8 @@ export default {
   "{0} reps, average score {1}": "{0} repetitioner, snittbetyg {1}",
   "Camera angle": "Kameravinkel",
   "Camera squat check (experimental)": "Knäböjskoll med kamera (experimentell)",
+  "Camera form check": "Teknikkoll med kamera",
+  "Pick an exercise, film a few reps, and get a score and tips for each one.": "Välj en övning, filma några repetitioner och få ett betyg och tips för varje.",
   "Clean rep.": "Ren repetition.",
   "Depth": "Djup",
   "Film your squats: each rep is counted and gets a score.": "Filma dina knäböj: varje repetition räknas och får ett betyg.",

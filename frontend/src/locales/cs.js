@@ -6148,6 +6148,8 @@ export default {
   "{0} reps, average score {1}": "Opakování: {0}, průměrná známka {1}",
   "Camera angle": "Úhel kamery",
   "Camera squat check (experimental)": "Kontrola dřepu kamerou (experimentální)",
+  "Camera form check": "Kontrola techniky kamerou",
+  "Pick an exercise, film a few reps, and get a score and tips for each one.": "Vyber cvik, natoč pár opakování a ke každému dostaneš hodnocení a tipy.",
   "Clean rep.": "Čisté opakování.",
   "Depth": "Hloubka",
   "Film your squats: each rep is counted and gets a score.": "Natoč si dřepy: každé opakování se započítá a dostane známku.",

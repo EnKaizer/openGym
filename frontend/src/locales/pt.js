@@ -6182,6 +6182,8 @@ export default {
   "{0} reps, average score {1}": "{0} repetições, nota média {1}",
   "Camera angle": "Ângulo da câmara",
   "Camera squat check (experimental)": "Verificação do agachamento pela câmara (experimental)",
+  "Camera form check": "Avaliação pela câmara",
+  "Pick an exercise, film a few reps, and get a score and tips for each one.": "Escolha um exercício, filme algumas repetições e receba uma nota e dicas para cada uma.",
   "Clean rep.": "Repetição limpa.",
   "Depth": "Profundidade",
   "Film your squats: each rep is counted and gets a score.": "Filme os seus agachamentos: cada repetição é contada e recebe uma nota.",

@@ -11,7 +11,7 @@ export const moduleCopy = () => ({
   videos: [t('Form videos'), t('Film a set and watch it back right under the row.')],
   watch: [t('Watch'), t('Log sets from your wrist on an Apple Watch, Wear OS, Garmin or Zepp watch.')],
   checkin: [t('Gym check-in'), t('Your membership codes on Home, and NFC stickers that start a workout.')],
-  camreps: [t('Camera squat check (experimental)'), t('Film your squats: each rep is counted and gets a score.')],
+  camreps: [t('Camera form check'), t('Pick an exercise, film a few reps, and get a score and tips for each one.')],
   body: [t('Body'), t('Weigh-ins, measurements, progress photos and your weight goal.')],
   health: [t('Health'), t('Apple Health or Health Connect, heart rate and recovery tips.')],
   motivation: [t('Motivation'), t('Streaks, challenges, badges, recaps and your year in openGym.')],

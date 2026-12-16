@@ -6237,6 +6237,8 @@ export default {
   "{0} reps, average score {1}": "{0} تكرارات، متوسط الدرجة {1}",
   "Camera angle": "زاوية الكاميرا",
   "Camera squat check (experimental)": "فحص القرفصاء بالكاميرا (تجريبي)",
+  "Camera form check": "فحص الأداء بالكاميرا",
+  "Pick an exercise, film a few reps, and get a score and tips for each one.": "اختر تمرينًا، وصوّر بضع تكرارات، واحصل على درجة ونصائح لكل واحدة.",
   "Clean rep.": "تكرار نظيف.",
   "Depth": "العمق",
   "Film your squats: each rep is counted and gets a score.": "صوّر تمارين القرفصاء: يُحسب كل تكرار ويحصل على درجة.",

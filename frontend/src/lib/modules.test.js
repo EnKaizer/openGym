@@ -13,12 +13,11 @@ describe('modules', () => {
   })
 
   it('a profile from before Modules has every module on', () => {
-    // Except the experimental camera rep counter, off until chosen (modules.camreps.test.js).
-    for (const id of MODULE_IDS) expect(isOn({}, id)).toBe(id !== 'camreps')
+    for (const id of MODULE_IDS) expect(isOn({}, id)).toBe(true)
     expect(isOn(null, 'body')).toBe(true)
     expect(isOn({ modules: 'junk' }, 'body')).toBe(true)
     expect(presetOf({})).toBe('all')
-    expect(onCount({})).toBe(MODULE_IDS.length - 1)
+    expect(onCount({})).toBe(MODULE_IDS.length)
   })
 
   it('reads an explicit choice, and an unknown id is on', () => {

@@ -6261,6 +6261,8 @@ export default {
   "{0} reps, average score {1}": "{0} রেপ, গড় নম্বর {1}",
   "Camera angle": "ক্যামেরার কোণ",
   "Camera squat check (experimental)": "ক্যামেরায় স্কোয়াট যাচাই (পরীক্ষামূলক)",
+  "Camera form check": "ক্যামেরায় ফর্ম যাচাই",
+  "Pick an exercise, film a few reps, and get a score and tips for each one.": "একটি ব্যায়াম বেছে নিন, কয়েকটি রেপ ভিডিও করুন, আর প্রতিটির জন্য স্কোর ও টিপস পান।",
   "Clean rep.": "পরিষ্কার রেপ।",
   "Depth": "গভীরতা",
   "Film your squats: each rep is counted and gets a score.": "আপনার স্কোয়াট ভিডিও করুন: প্রতিটি রেপ গোনা হয় এবং নম্বর পায়।",

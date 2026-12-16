@@ -6089,6 +6089,8 @@ export default {
   "{0} reps, average score {1}": "{0} toistoa, keskiarvo {1}",
   "Camera angle": "Kamerakulma",
   "Camera squat check (experimental)": "Kyykkytarkistus kameralla (kokeellinen)",
+  "Camera form check": "Tekniikan tarkistus kameralla",
+  "Pick an exercise, film a few reps, and get a score and tips for each one.": "Valitse liike, kuvaa muutama toisto ja saat jokaisesta pisteet ja vinkit.",
   "Clean rep.": "Puhdas toisto.",
   "Depth": "Syvyys",
   "Film your squats: each rep is counted and gets a score.": "Kuvaa kyykkysi: jokainen toisto lasketaan ja saa arvosanan.",

@@ -6182,6 +6182,8 @@ export default {
   "{0} reps, average score {1}": "{0}회, 평균 점수 {1}",
   "Camera angle": "카메라 각도",
   "Camera squat check (experimental)": "카메라 스쿼트 체크 (실험적)",
+  "Camera form check": "카메라 자세 체크",
+  "Pick an exercise, film a few reps, and get a score and tips for each one.": "운동을 고르고 몇 회 촬영하면 회마다 점수와 팁을 알려줘요.",
   "Clean rep.": "깔끔한 반복입니다.",
   "Depth": "깊이",
   "Film your squats: each rep is counted and gets a score.": "스쿼트를 촬영하세요: 매 반복을 세고 점수를 매깁니다.",
