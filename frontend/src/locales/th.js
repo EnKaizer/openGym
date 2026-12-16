@@ -6184,6 +6184,12 @@ export default {
   "Every rep: into position, hold {0} s, back to rest. The workout has a guide that counts it.": "ทุกครั้ง: เข้าท่า ค้าง {0} วิ แล้วกลับไปพัก ระหว่างเวิร์กเอาต์มีตัวช่วยนับให้",
   "For rehab and control work: stop in the position on every rep. 0 is off.": "สำหรับกายภาพบำบัดและการฝึกแบบควบคุม: ค้างในท่าทุกครั้ง 0 คือปิด",
   // --- Camera squat check (views/SquatCheck.tsx, experimental) ---
+  "Camera: {0}/100.": "กล้อง: {0}/100",
+  "Count with the camera": "นับด้วยกล้อง",
+  "Finish set": "จบเซ็ต",
+  "Reps and a score for each one": "จำนวนครั้งและคะแนนของแต่ละครั้ง",
+  "Save to set": "บันทึกลงเซ็ต",
+  "{0} reps, average score {1}": "{0} ครั้ง คะแนนเฉลี่ย {1}",
   "Camera angle": "มุมกล้อง",
   "Camera squat check (experimental)": "ตรวจท่าสควอตด้วยกล้อง (ทดลอง)",
   "Clean rep.": "ครั้งที่ทำได้ดี",

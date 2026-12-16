@@ -6139,6 +6139,12 @@ export default {
   "Every rep: into position, hold {0} s, back to rest. The workout has a guide that counts it.": "Mỗi lần lặp: vào tư thế, giữ {0} giây, trở về nghỉ. Khi tập, hướng dẫn sẽ đếm giúp bạn.",
   "For rehab and control work: stop in the position on every rep. 0 is off.": "Cho phục hồi chức năng và tập có kiểm soát: dừng ở tư thế mỗi lần lặp. 0 là tắt.",
   // --- Camera squat check (views/SquatCheck.tsx, experimental) ---
+  "Camera: {0}/100.": "Camera: {0}/100.",
+  "Count with the camera": "Đếm bằng camera",
+  "Finish set": "Kết thúc hiệp",
+  "Reps and a score for each one": "Số lần và điểm cho từng lần",
+  "Save to set": "Lưu vào hiệp",
+  "{0} reps, average score {1}": "{0} lần, điểm trung bình {1}",
   "Camera angle": "Góc máy ảnh",
   "Camera squat check (experimental)": "Kiểm tra squat bằng camera (thử nghiệm)",
   "Clean rep.": "Lần lặp chuẩn.",

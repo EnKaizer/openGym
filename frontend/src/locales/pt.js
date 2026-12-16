@@ -6173,6 +6173,12 @@ export default {
   "Every rep: into position, hold {0} s, back to rest. The workout has a guide that counts it.": "Cada repetição: vai à posição, mantém {0} s, volta ao repouso. No treino, um guia conta por ti.",
   "For rehab and control work: stop in the position on every rep. 0 is off.": "Para reabilitação e trabalho controlado: fica na posição em cada repetição. 0 desliga.",
   // --- Camera squat check (views/SquatCheck.tsx, experimental) ---
+  "Camera: {0}/100.": "Câmara: {0}/100.",
+  "Count with the camera": "Contar com a câmara",
+  "Finish set": "Terminar série",
+  "Reps and a score for each one": "Repetições e uma nota para cada uma",
+  "Save to set": "Guardar na série",
+  "{0} reps, average score {1}": "{0} repetições, nota média {1}",
   "Camera angle": "Ângulo da câmara",
   "Camera squat check (experimental)": "Verificação do agachamento pela câmara (experimental)",
   "Clean rep.": "Repetição limpa.",

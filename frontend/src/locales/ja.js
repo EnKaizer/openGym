@@ -6105,6 +6105,12 @@ export default {
   "Every rep: into position, hold {0} s, back to rest. The workout has a guide that counts it.": "各レップ：姿勢をとって{0}秒キープし、元に戻す。ワークアウト中はガイドが数えてくれます。",
   "For rehab and control work: stop in the position on every rep. 0 is off.": "リハビリやコントロール重視の練習に：各レップでその姿勢で止まります。0でオフ。",
   // --- Camera squat check (views/SquatCheck.tsx, experimental) ---
+  "Camera: {0}/100.": "カメラ：{0}/100。",
+  "Count with the camera": "カメラで数える",
+  "Finish set": "セットを終了",
+  "Reps and a score for each one": "回数と1回ごとの点数",
+  "Save to set": "セットに保存",
+  "{0} reps, average score {1}": "{0}回、平均点 {1}",
   "Camera angle": "カメラの角度",
   "Camera squat check (experimental)": "カメラでスクワットチェック（試験運用）",
   "Clean rep.": "きれいなレップです。",

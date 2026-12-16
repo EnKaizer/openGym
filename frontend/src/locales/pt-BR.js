@@ -5,6 +5,12 @@ import pt from './pt.js'
 
 export const PT_BR_OVERRIDES = {
   // --- Camera squat check (views/SquatCheck.tsx, experimental) ---
+  "Camera: {0}/100.": "Câmera: {0}/100.",
+  "Count with the camera": "Contar com a câmera",
+  "Finish set": "Terminar série",
+  "Reps and a score for each one": "Repetições e uma nota para cada uma",
+  "Save to set": "Salvar na série",
+  "{0} reps, average score {1}": "{0} repetições, nota média {1}",
   "Camera angle": "Ângulo da câmera",
   "Camera squat check (experimental)": "Análise de agachamento pela câmera (experimental)",
   "Clean rep.": "Repetição perfeita.",

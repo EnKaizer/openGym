@@ -6113,6 +6113,12 @@ export default {
   "Every rep: into position, hold {0} s, back to rest. The workout has a guide that counts it.": "Hver gentagelse: ind i positionen, hold {0} sek., tilbage til hvile. Under træningen tæller en guide for dig.",
   "For rehab and control work: stop in the position on every rep. 0 is off.": "Til genoptræning og kontrolleret arbejde: bliv i positionen i hver gentagelse. 0 er slået fra.",
   // --- Camera squat check (views/SquatCheck.tsx, experimental) ---
+  "Camera: {0}/100.": "Kamera: {0}/100.",
+  "Count with the camera": "Tæl med kameraet",
+  "Finish set": "Afslut sæt",
+  "Reps and a score for each one": "Gentagelser og en karakter for hver",
+  "Save to set": "Gem i sættet",
+  "{0} reps, average score {1}": "{0} gentagelser, gennemsnit {1}",
   "Camera angle": "Kameravinkel",
   "Camera squat check (experimental)": "Squat-tjek med kamera (eksperimentelt)",
   "Clean rep.": "Ren gentagelse.",

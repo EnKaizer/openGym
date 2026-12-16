@@ -6138,6 +6138,12 @@ export default {
   "Every rep: into position, hold {0} s, back to rest. The workout has a guide that counts it.": "Tiap repetisi: ke posisi, tahan {0} dtk, kembali istirahat. Saat latihan, panduan menghitungnya untukmu.",
   "For rehab and control work: stop in the position on every rep. 0 is off.": "Untuk rehabilitasi dan gerakan terkontrol: diam di posisi pada tiap repetisi. 0 berarti mati.",
   // --- Camera squat check (views/SquatCheck.tsx, experimental) ---
+  "Camera: {0}/100.": "Kamera: {0}/100.",
+  "Count with the camera": "Hitung dengan kamera",
+  "Finish set": "Selesaikan set",
+  "Reps and a score for each one": "Repetisi dan nilai untuk masing-masing",
+  "Save to set": "Simpan ke set",
+  "{0} reps, average score {1}": "{0} repetisi, nilai rata-rata {1}",
   "Camera angle": "Sudut kamera",
   "Camera squat check (experimental)": "Cek squat dengan kamera (eksperimental)",
   "Clean rep.": "Repetisi bersih.",

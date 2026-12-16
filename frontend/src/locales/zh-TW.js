@@ -6166,6 +6166,12 @@ export default {
   "Every rep: into position, hold {0} s, back to rest. The workout has a guide that counts it.": "每一下：到位，維持 {0} 秒，回到放鬆。訓練中會有引導幫你計數。",
   "For rehab and control work: stop in the position on every rep. 0 is off.": "適合復健和控制訓練：每一下都在該姿勢停住。0 為關閉。",
   // --- Camera squat check (views/SquatCheck.tsx, experimental) ---
+  "Camera: {0}/100.": "相機：{0}/100。",
+  "Count with the camera": "用相機計數",
+  "Finish set": "結束這組",
+  "Reps and a score for each one": "次數和每次的評分",
+  "Save to set": "儲存到這組",
+  "{0} reps, average score {1}": "{0} 次，平均分數 {1}",
   "Camera angle": "相機角度",
   "Camera squat check (experimental)": "相機深蹲檢查（實驗性）",
   "Clean rep.": "動作標準。",

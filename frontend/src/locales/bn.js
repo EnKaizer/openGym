@@ -6252,6 +6252,12 @@ export default {
   "Every rep: into position, hold {0} s, back to rest. The workout has a guide that counts it.": "প্রতি রেপ: পজিশনে যান, {0} সেকেন্ড ধরে রাখুন, তারপর বিশ্রামে ফিরুন। ওয়ার্কআউটে গাইড আপনার হয়ে গুনে দেয়।",
   "For rehab and control work: stop in the position on every rep. 0 is off.": "রিহ্যাব ও নিয়ন্ত্রিত ব্যায়ামের জন্য: প্রতি রেপে পজিশনে থামুন। 0 মানে বন্ধ।",
   // --- Camera squat check (views/SquatCheck.tsx, experimental) ---
+  "Camera: {0}/100.": "ক্যামেরা: {0}/100।",
+  "Count with the camera": "ক্যামেরা দিয়ে গুনুন",
+  "Finish set": "সেট শেষ করুন",
+  "Reps and a score for each one": "রেপ এবং প্রতিটির নম্বর",
+  "Save to set": "সেটে সংরক্ষণ করুন",
+  "{0} reps, average score {1}": "{0} রেপ, গড় নম্বর {1}",
   "Camera angle": "ক্যামেরার কোণ",
   "Camera squat check (experimental)": "ক্যামেরায় স্কোয়াট যাচাই (পরীক্ষামূলক)",
   "Clean rep.": "পরিষ্কার রেপ।",

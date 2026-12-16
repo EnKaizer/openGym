@@ -6169,6 +6169,12 @@ export default {
   "Every rep: into position, hold {0} s, back to rest. The workout has a guide that counts it.": "Kiekvienas pakartojimas: į padėtį, išlaikyk {0} s, atgal į ramybę. Treniruotėje vedlys skaičiuoja už tave.",
   "For rehab and control work: stop in the position on every rep. 0 is off.": "Reabilitacijai ir kontroliuojamam darbui: kiekviename pakartojime sustok padėtyje. 0 išjungta.",
   // --- Camera squat check (views/SquatCheck.tsx, experimental) ---
+  "Camera: {0}/100.": "Kamera: {0}/100.",
+  "Count with the camera": "Skaičiuoti kamera",
+  "Finish set": "Baigti priėjimą",
+  "Reps and a score for each one": "Pakartojimai ir įvertinimas kiekvienam",
+  "Save to set": "Įrašyti į priėjimą",
+  "{0} reps, average score {1}": "Pakartojimų: {0}, vidutinis įvertinimas {1}",
   "Camera angle": "Kameros kampas",
   "Camera squat check (experimental)": "Pritūpimo patikra kamera (eksperimentinė)",
   "Clean rep.": "Švarus pakartojimas.",
