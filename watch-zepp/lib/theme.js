@@ -1,4 +1,4 @@
-// openGym on a Zepp OS wrist: the app's dark look and the brand's green accent (frontend/src/index.css,
+// openGym on a Zepp OS wrist: the app's dark look and the brand's orange accent (frontend/src/index.css,
 // a new profile's accent since 1.4.5; the watch does not get the phone's own accent), the
 // Wear OS watch's tokens (frontend/android/wear/.../ui/Theme.kt), for small round AMOLED screens.
 //
@@ -13,10 +13,10 @@
 //     touch-spacing), and everything kept inside the round safe area (safe-area-awareness).
 export const C = {
   bg: 0x000000,
-  // The brand's green (#a3e635) and its pressed shade; it is light, so what sits on it is the
+  // The brand's orange (#ff6b00) and its pressed shade; it is light, so what sits on it is the
   // brand's near-black, 12.8:1 (ui-ux-pro-max color-contrast).
-  lime: 0xa3e635,
-  limePress: 0x7aad28,
+  lime: 0xff6b00,
+  limePress: 0xc24f00,
   onLime: 0x0c0e12,
   tile: 0x1c1c1e,
   tileHi: 0x2c2c2e,
@@ -25,9 +25,9 @@ export const C = {
   warm: 0xff9f0a,
   red: 0xff453a,
   track: 0x222b14,
-  // The logo, never the accent (gym-app/assets/logo): the mark and "Gym" in brand green, "open"
+  // The logo, never the accent (gym-app/assets/logo): the mark and "Gym" in brand orange, "open"
   // in the lockup's light ink. The accent above is the UI's (the same green today); the logo stays the brand's.
-  brand: 0xa3e635,
+  brand: 0xff6b00,
   brandInk: 0xeef1f6,
 }
 

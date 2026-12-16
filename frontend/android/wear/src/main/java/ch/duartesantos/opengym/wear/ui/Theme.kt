@@ -25,8 +25,8 @@ import ch.duartesantos.opengym.wear.WatchSettings
  * Always On (ambient): no lit fills, only their outlines, the text a little dimmer, nothing moves.
  */
 object Og {
-    /** The brand's green (#a3e635, a new profile's accent since 1.4.5), until the phone has said which one it wears. */
-    val Green = Color(0xFFA3E635)
+    /** The brand's orange (#ff6b00, a new profile's accent since 1.4.5), until the phone has said which one it wears. */
+    val Green = Color(0xFFFF6B00)
     /** The brand's near-black (#0c0e12): what reads on the green. */
     val OnGreen = Color(0xFF0C0E12)
     val Orange = Color(0xFFFF9F0A)
@@ -53,7 +53,7 @@ object Og {
     fun effortColor(band: Int, accent: Color) = listOf(Purple, Red, Orange, Yellow, accent, Teal)[band.coerceIn(0, 5)]
 }
 
-/** The accent and the ink on it, as the phone sends them; the brand's green and near-black until it has. */
+/** The accent and the ink on it, as the phone sends them; the brand's orange and near-black until it has. */
 data class Accent(val accent: Color = Og.Green, val on: Color = Og.OnGreen) {
     companion object {
         fun of(s: WatchSettings): Accent {

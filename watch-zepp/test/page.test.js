@@ -132,10 +132,10 @@ for (const device of [{ width: 480, height: 480 }, { width: 360, height: 360 }, 
     const open = Z().widgets.find(w => w.type === 'TEXT' && w.props.text === 'open')
     const gym = Z().widgets.find(w => w.type === 'TEXT' && w.props.text === 'Gym')
     assert.equal(open.props.color, 0xeef1f6, '"open" in the light ink')
-    assert.equal(gym.props.color, 0xa3e635, '"Gym" in brand green')
+    assert.equal(gym.props.color, 0xff6b00, '"Gym" in brand orange')
     assert.ok(gym.props.x > open.props.x)
-    // the mark: the five official rectangles in brand green, left of the type, centred on it
-    const mark = Z().widgets.filter(w => w.type === 'FILL_RECT' && w.props.color === 0xa3e635)
+    // the mark: the five official rectangles in brand orange, left of the type, centred on it
+    const mark = Z().widgets.filter(w => w.type === 'FILL_RECT' && w.props.color === 0xff6b00)
     assert.equal(mark.length, 5)
     const left = Math.min(...mark.map(w => w.props.x)), right = Math.max(...mark.map(w => w.props.x + w.props.w))
     const top = Math.min(...mark.map(w => w.props.y)), bottom = Math.max(...mark.map(w => w.props.y + w.props.h))

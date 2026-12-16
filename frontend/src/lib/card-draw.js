@@ -45,7 +45,7 @@ export function mixColor(a, b, p) {
 }
 
 // The accent as words on a light card: the accent darkened by 38 %, as before, while that reads at
-// 4.5:1 on the card's page and tiles; a lighter accent (the brand's #a3e635, a yellow, a pastel of
+// 4.5:1 on the card's page and tiles; a lighter accent (the brand's #ff6b00, a yellow, a pastel of
 // the user's own) keeps going down its own hue until it does (lib/accent.js inkIn, 1.4.5).
 export function accTextOnLight(a) {
   const mixed = mixColor(a, '#000000', 0.62)
@@ -95,7 +95,7 @@ function contrast(a, b) {
 }
 
 /**
- * On a coloured card where the brand green can't be seen (a green or yellow one), the logo sits on
+ * On a coloured card where the brand orange can't be seen (a green or yellow one), the logo sits on
  * its own dark badge. White and pale grey paper keep the official light logo, as in assets/logo.
  */
 export function brandNeedsBadge(bg) {
@@ -107,7 +107,7 @@ export function brandNeedsBadge(bg) {
 
 /**
  * The footer every card ends with: the official lockup (brand-green mark, "open" plus "Gym" in
- * brand green, as in assets/logo) and the site at the other end. `y` is the text's baseline.
+ * brand orange, as in assets/logo) and the site at the other end. `y` is the text's baseline.
  * Drawn left to right whatever the language: it is a logo, and a logo does not mirror.
  */
 // `badge`: the lockup on its dark badge whatever the paper, for a card that has no paper of its
