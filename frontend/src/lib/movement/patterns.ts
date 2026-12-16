@@ -11,7 +11,10 @@
 //   to draw red while it is off, and the tip to say.
 //
 // Thresholds follow common coaching cues (depth to 90° at the elbow on a push-up, full lockout,
-// the torso still on a curl) and are starting points to be tuned on real recordings. A check a view
+// the torso still on a curl), then checked on 1,042 filmed sets with good and bad form
+// (scripts/calibration, docs/dev/CAMERA_MOVEMENT.md): where people with good form routinely
+// missed a mark, because MediaPipe reads a joint a little short of the real one, the mark moved to
+// what good form measured. Patterns not in that dataset keep the cue values. A check a view
 // cannot see is left out of the score, not passed. What 33 body points cannot see (the curve of
 // the spine, the grip, the bar itself) is not judged at all, and the docs say so.
 import { avg, lrDiff, sided, type Body, type Joint, type Side, type View } from './body.ts'
@@ -147,7 +150,7 @@ const other = (s: Side): Side => (s === 'L' ? 'R' : 'L')
 /** The lowering (timed from the far end until the rep is most of the way back) takes at least half a second. Which half of the rep is the lowering depends on the
  *  pattern: the way out on a push-up (rest at the top), the way back on a curl (rest at the bottom). */
 const tempo = (at: 'outMs' | 'backMs', tip = 'Lower it slowly, under control.'): CheckDef =>
-  ({ id: 'tempo', label: 'Control', tip, at, key: '', ok: 500, bad: 200, weight: 1 })
+  ({ id: 'tempo', label: 'Control', tip, at, key: '', ok: 400, bad: 200, weight: 1 })
 const steadyTorso = (ok = 6, bad = 15): CheckDef =>
   ({ id: 'swing', label: 'Body still', tip: "Don't swing your body: keep your torso still.", at: 'range', key: 'lean', ok, bad, weight: 2, warn: ['shoulder', 'hip'] })
 const symmetric = (key: string, ok = 10, bad = 25): CheckDef =>
@@ -304,11 +307,11 @@ const P: Pattern[] = [
         flare: b.view === 'front' ? avg(armUp(b, 'L'), armUp(b, 'R')) : null,
       }),
       checks: [
-        { id: 'depth', label: 'Depth', tip: 'Go lower: elbows to 90°, chest near the floor.', at: 'peak', key: 'elbow', ok: 90, bad: 120, weight: 3 },
-        { id: 'lockout', label: 'Arms straight at the top', tip: 'Push all the way up, arms straight.', at: 'rest', key: 'elbow', ok: 160, bad: 145, weight: 2 },
-        { id: 'sag', label: 'Hips not sagging', tip: "Don't let your hips sag: squeeze your glutes and abs.", at: 'min', key: 'line', ok: -0.04, bad: -0.12, weight: 3, warn: ['shoulder', 'hip', end] },
-        { id: 'pike', label: 'Hips not piking', tip: 'Lower your hips into a straight line.', at: 'max', key: 'line', ok: 0.06, bad: 0.16, weight: 2, warn: ['shoulder', 'hip', end] },
-        { id: 'neck', label: 'Head in line', tip: 'Keep your head in line, eyes to the floor.', at: 'min', key: 'neck', ok: 150, bad: 125, weight: 1 },
+        { id: 'depth', label: 'Depth', tip: 'Go lower: elbows to 90°, chest near the floor.', at: 'peak', key: 'elbow', ok: 100, bad: 125, weight: 3 },
+        { id: 'lockout', label: 'Arms straight at the top', tip: 'Push all the way up, arms straight.', at: 'rest', key: 'elbow', ok: 155, bad: 140, weight: 2 },
+        { id: 'sag', label: 'Hips not sagging', tip: "Don't let your hips sag: squeeze your glutes and abs.", at: 'min', key: 'line', ok: -0.04, bad: -0.12, weight: 3, views: ['side'], warn: ['shoulder', 'hip', end] },
+        { id: 'pike', label: 'Hips not piking', tip: 'Lower your hips into a straight line.', at: 'max', key: 'line', ok: 0.06, bad: 0.16, weight: 2, views: ['side'], warn: ['shoulder', 'hip', end] },
+        { id: 'neck', label: 'Head in line', tip: 'Keep your head in line, eyes to the floor.', at: 'min', key: 'neck', ok: 135, bad: 115, weight: 1, views: ['side'] },
         { id: 'flare', label: 'Elbows in', tip: 'Tuck your elbows to about 45° from your body.', at: 'peak', key: 'flare', ok: 60, bad: 80, weight: 2, views: ['front'] },
       ],
     }
@@ -345,7 +348,7 @@ const P: Pattern[] = [
       diff: lrDiff(b, x => elbow(b, x)),
     }),
     checks: [
-      { id: 'lockout', label: 'Lockout', tip: 'Press all the way up, arms straight overhead.', at: 'peak', key: 'elbow', ok: 165, bad: 145, weight: 3 },
+      { id: 'lockout', label: 'Lockout', tip: 'Press all the way up, arms straight overhead.', at: 'peak', key: 'elbow', ok: 160, bad: 140, weight: 3 },
       { id: 'depth', label: 'Full range', tip: 'Bring the weight down to your shoulders.', at: 'rest', key: 'elbow', ok: 95, bad: 120, weight: 2 },
       { id: 'stack', label: 'Weight over head', tip: 'Finish with the weight right over your head.', at: 'peak', key: 'stack', ok: 0.3, bad: 0.7, weight: 1, views: ['side'] },
       { id: 'arch', label: 'No leaning back', tip: "Don't lean back: squeeze your glutes and abs.", at: 'max', key: 'lean', ok: 10, bad: 25, weight: 2, warn: ['shoulder', 'hip'] },
@@ -419,7 +422,7 @@ const P: Pattern[] = [
       { id: 'pull', label: 'Full pull', tip: 'Pull further: elbows back past your body.', at: 'peak', key: 'elbow', ok: 90, bad: 115, weight: 3 },
       { id: 'stretch', label: 'Full stretch', tip: 'Let your arms straighten between reps.', at: 'rest', key: 'elbow', ok: 145, bad: 125, weight: 2 },
       steadyTorso(8, 20),
-      { id: 'neck', label: 'Head in line', tip: 'Keep your head in line with your back.', at: 'min', key: 'neck', ok: 145, bad: 120, weight: 1 },
+      { id: 'neck', label: 'Head in line', tip: 'Keep your head in line with your back.', at: 'min', key: 'neck', ok: 125, bad: 105, weight: 1 },
       tempo('backMs'),
     ],
   },
@@ -464,11 +467,11 @@ const P: Pattern[] = [
     signal: (b, s) => (s ? elbow(b, s) : sided(b, s, x => elbow(b, x))), rest: 150, peak: 70,
     features: (b, s) => ({ elbow: sided(b, s, x => elbow(b, x)), drift: sided(b, s, x => armUp(b, x)), lean: sided(b, s, x => torsoLean(b, x)) }),
     checks: [
-      { id: 'squeeze', label: 'Full curl', tip: 'Curl all the way up.', at: 'peak', key: 'elbow', ok: 60, bad: 90, weight: 2 },
+      { id: 'squeeze', label: 'Full curl', tip: 'Curl all the way up.', at: 'peak', key: 'elbow', ok: 75, bad: 100, weight: 2 },
       { id: 'extension', label: 'Full extension', tip: 'Lower all the way down, arm straight.', at: 'rest', key: 'elbow', ok: 150, bad: 125, weight: 2 },
       // A supported arm sits forward on its pad by design: only the free curl watches the elbows and the body.
       ...(id === 'curl' ? [
-        { id: 'drift', label: 'Elbows still', tip: 'Keep your elbows pinned to your sides.', at: 'max' as const, key: 'drift', ok: 20, bad: 40, weight: 2, warn: ['shoulder', 'elbow'] as Joint[] },
+        { id: 'drift', label: 'Elbows still', tip: 'Keep your elbows pinned to your sides.', at: 'max' as const, key: 'drift', ok: 35, bad: 60, weight: 2, warn: ['shoulder', 'elbow'] as Joint[] },
         steadyTorso(),
       ] : []),
       tempo('backMs'),
@@ -484,9 +487,18 @@ const P: Pattern[] = [
     rest: id === 'tricepsPushdown' ? 90 : 160, peak: id === 'tricepsPushdown' ? 155 : 90,
     features: (b, s) => ({ elbow: sided(b, s, x => elbow(b, x)), arm: sided(b, s, x => armUp(b, x)), lean: sided(b, s, x => torsoLean(b, x)) }),
     checks: [
-      { id: 'extension', label: 'Full extension', tip: 'Straighten your arms all the way.', at: 'max', key: 'elbow', ok: 160, bad: 140, weight: 3 },
-      { id: 'range', label: 'Full range', tip: 'Bend your elbows further each rep.', at: 'min', key: 'elbow', ok: 90, bad: 115, weight: 2 },
-      { id: 'drift', label: 'Upper arms still', tip: 'Keep your upper arms still: only the forearms move.', at: 'range', key: 'arm', ok: 12, bad: 30, weight: 2, warn: ['shoulder', 'elbow'] },
+      // Overhead, the elbow behind the head is half hidden: MediaPipe reads the straight arm near
+      // 145° and the upper arm wobbles by tens of degrees on good reps, so the marks are looser
+      // there and the drift counts for less.
+      ...(id === 'tricepsOverhead' ? [
+        { id: 'extension', label: 'Full extension', tip: 'Straighten your arms all the way.', at: 'max' as const, key: 'elbow', ok: 145, bad: 125, weight: 3 },
+        { id: 'range', label: 'Full range', tip: 'Bend your elbows further each rep.', at: 'min' as const, key: 'elbow', ok: 100, bad: 120, weight: 2 },
+        { id: 'drift', label: 'Upper arms still', tip: 'Keep your upper arms still: only the forearms move.', at: 'range' as const, key: 'arm', ok: 40, bad: 80, weight: 1, warn: ['shoulder', 'elbow'] as Joint[] },
+      ] : [
+        { id: 'extension', label: 'Full extension', tip: 'Straighten your arms all the way.', at: 'max' as const, key: 'elbow', ok: 160, bad: 140, weight: 3 },
+        { id: 'range', label: 'Full range', tip: 'Bend your elbows further each rep.', at: 'min' as const, key: 'elbow', ok: 90, bad: 115, weight: 2 },
+        { id: 'drift', label: 'Upper arms still', tip: 'Keep your upper arms still: only the forearms move.', at: 'range' as const, key: 'arm', ok: 12, bad: 30, weight: 2, warn: ['shoulder', 'elbow'] as Joint[] },
+      ]),
       tempo(id === 'tricepsPushdown' ? 'backMs' : 'outMs'),
     ],
   })),

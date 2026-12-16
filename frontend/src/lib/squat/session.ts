@@ -32,11 +32,19 @@ export interface SessionFrame {
 
 const VOTES = 15
 
+/** From the front the knee signal is the true 3D angle (geometry.ts), which reads about 155
+ *  standing rather than 180: the counter's marks and the standing-tall check sit lower. Depth is
+ *  read in 3D too, where good squats measured about 0.2 at the bottom. Set on filmed squats
+ *  (scripts/calibration). */
+export const FRONT_COUNTER: CounterOptions = Object.freeze({ downAt: 125, upAt: 140, minRepMs: 400 })
+export const FRONT_FORM: FormOptions = Object.freeze({ lockOk: 150, lockBad: 135, depthOk: 0.22, depthBad: 0.4 })
+const counterFor = (v: View, counter: CounterOptions) => createRepCounter(v === 'front' ? { ...FRONT_COUNTER, ...counter } : counter)
+
 export function createSquatSession({ view = 'auto', counter = {}, form = {} }: { view?: ViewChoice; counter?: CounterOptions; form?: FormOptions } = {}) {
   const f = { ...FORM_DEFAULTS, ...form }
   let current: View = view === 'auto' ? 'side' : view
   let locked = view !== 'auto'
-  let c = createRepCounter(counter)
+  let c = counterFor(current, counter)
   let started = false
   const votes: View[] = []
   const results: RepResult[] = []
@@ -48,7 +56,7 @@ export function createSquatSession({ view = 'auto', counter = {}, form = {} }: {
     if (votes.length > VOTES) votes.shift()
     const front = votes.filter(v => v === 'front').length
     const winner: View = front * 2 > votes.length ? 'front' : 'side'
-    if (winner !== current) { current = winner; c = createRepCounter(counter) }
+    if (winner !== current) { current = winner; c = counterFor(current, counter) }
   }
 
   function warnings(m: SquatFrame | null, phase: Phase): Set<number> {
@@ -62,13 +70,13 @@ export function createSquatSession({ view = 'auto', counter = {}, form = {} }: {
   }
 
   return {
-    push(lm: Landmark[] | null, t: number, aspect = 1): SessionFrame {
+    push(lm: Landmark[] | null, t: number, aspect = 1, world: Landmark[] | null = null): SessionFrame {
       if (!locked && !started) vote(lm, aspect)
-      const m = frameMetrics(lm, current, aspect)
+      const m = frameMetrics(lm, current, aspect, world)
       const events: SessionEvent[] = []
       for (const ev of c.push(m, t)) {
         if (ev.type === 'ready') { started = true; locked = true; events.push({ type: 'ready', view: current }) }
-        else if (ev.type === 'rep') { const r = scoreRep(ev.rep, form); results.push(r); events.push({ type: 'rep', result: r }) }
+        else if (ev.type === 'rep') { const r = scoreRep(ev.rep, ev.rep.bottom.view === 'front' ? { ...FRONT_FORM, ...form } : form); results.push(r); events.push({ type: 'rep', result: r }) }
         else events.push(ev)
       }
       return { events, count: c.count, phase: c.phase, view: current, guessing: !locked, frame: m, warn: warnings(m, c.phase) }

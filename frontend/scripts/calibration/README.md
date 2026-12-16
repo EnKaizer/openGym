@@ -18,7 +18,12 @@ good and bad form, and to tune its thresholds on numbers instead of guesses.
 
        node scripts/calibration/replay.ts TRACKS_DIR --out report.md --json results.json
 
-   `labels.ts` reads the exercise, the form label and the view from each video's name.
+   `labels.ts` reads the exercise, the form label and the view from each video's name. Node 22.18
+   or later runs .ts files as they are; older 22.x needs `--experimental-strip-types`.
+
+   `fixtures/` holds two tracks of the dataset (one person's good squats, front and side) that
+   `replay.test.ts` plays on every test run. The full set of tracks is on the fork's
+   `calibration-tracks` branch; the results are in docs/dev/CAMERA_MOVEMENT.md, "Calibration".
 
 ## Dataset
 

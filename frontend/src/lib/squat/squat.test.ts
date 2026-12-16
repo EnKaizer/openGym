@@ -108,8 +108,8 @@ describe('squat form score', () => {
     expect(r.checks.map(c => c.id)).toEqual(['depth', 'torso', 'heels', 'lockout'])
   })
   it('a shallow rep loses the depth points and is told so first', () => {
-    const r = scoreRep(base({}, { hipY: 0.62 }))
-    expect(depthOf(base({}, { hipY: 0.62 }))).toBeCloseTo(0.25)
+    const r = scoreRep(base({}, { hipY: 0.60 }))
+    expect(depthOf(base({}, { hipY: 0.60 }))).toBeCloseTo(0.3)
     expect(r.score).toBe(Math.round(100 * 4 / 7))
     expect(r.worst).toBe('depth')
   })
@@ -120,7 +120,7 @@ describe('squat form score', () => {
     expect(front.score).toBe(Math.round(100 * 5 / 8))
   })
   it('sums up a set', () => {
-    const s = summarize([scoreRep(base()), scoreRep(base({}, { hipY: 0.62 }))])
+    const s = summarize([scoreRep(base()), scoreRep(base({}, { hipY: 0.60 }))])
     expect(s).toMatchObject({ reps: 2, best: 100, worst: 57, faults: { depth: 1, torso: 0 } })
     expect(s.average).toBe(79)
   })

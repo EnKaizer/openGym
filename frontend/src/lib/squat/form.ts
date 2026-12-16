@@ -14,8 +14,10 @@ import type { Rep } from './rep-counter.ts'
 export type CheckId = 'depth' | 'knees' | 'torso' | 'heels' | 'lockout'
 
 export const FORM_DEFAULTS = Object.freeze({
-  /** Hip over the knee by this much of the standing leg length still counts as deep enough. */
-  depthOk: 0.03, depthBad: 0.25,
+  /** Hip over the knee by this much of the standing leg length still counts as deep enough.
+   *  MediaPipe's hip point sits above the hip crease: good squats filmed side on measured about
+   *  0.1 at the bottom (scripts/calibration). */
+  depthOk: 0.1, depthBad: 0.3,
   /** Knee spread over ankle spread: at or over kneesOk is fine, at kneesBad the knees cave fully. */
   kneesOk: 0.9, kneesBad: 0.65,
   /** Torso lean from vertical at the bottom, degrees. */
@@ -25,7 +27,7 @@ export const FORM_DEFAULTS = Object.freeze({
   /** Knee signal standing before the rep, degrees. */
   lockOk: 165, lockBad: 150,
 })
-export type FormOptions = Partial<typeof FORM_DEFAULTS>
+export type FormOptions = Partial<Record<keyof typeof FORM_DEFAULTS, number>>
 
 export const WEIGHTS: Readonly<Record<CheckId, number>> = Object.freeze({ depth: 3, knees: 3, torso: 2, heels: 1, lockout: 1 })
 /** The order a fault is told in when several are missed equally. */

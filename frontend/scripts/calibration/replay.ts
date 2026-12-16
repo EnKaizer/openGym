@@ -7,9 +7,12 @@
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import { join, relative } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { createCameraSession } from '../../src/lib/movement/camera.ts'
 import { makeBody, type View } from '../../src/lib/movement/body.ts'
 import { PATTERNS } from '../../src/lib/movement/patterns.ts'
+import { createPoseSmoother } from '../../src/lib/pose/smooth.ts'
+import { FORM_DEFAULTS } from '../../src/lib/squat/form.ts'
 import type { CameraKind } from '../../src/lib/movement/classify.ts'
 import type { Landmark } from '../../src/lib/pose/types.ts'
 import { labelOf, type Label } from './labels.ts'
@@ -39,9 +42,12 @@ export function replay(t: Track, label: Label): VideoResult {
   const s = createCameraSession(label.kind, { view, oneSide: label.oneSide })
   const aspect = t.w && t.h ? t.w / t.h : 1
   const sig: number[] = []
+  // The same smoothing the camera screen puts between MediaPipe and the engine.
+  const smooth = createPoseSmoother()
   let seen = 0, last = 0
   for (const [ms, a, w] of t.frames) {
-    const lm = toLm(a), world = toLm(w)
+    const f = smooth({ t: ms, lm: toLm(a), world: toLm(w) })
+    const lm = f.lm, world = f.world ?? null
     if (lm) seen++
     s.push(lm, ms, aspect, world)
     last = ms
@@ -101,21 +107,27 @@ export function report(results: VideoResult[]): string {
       const p = PATTERNS[kind as Exclude<CameraKind, 'squat'>]
       out.push(`Signal (pattern rest ${p.rest}, peak ${p.peak}${p.relative ? ', relative' : ''}): per-video 5th pct median ${f1(pct(sigs.map(s => s.p5), 0.5))}, 95th pct median ${f1(pct(sigs.map(s => s.p95), 0.5))}.`, '')
     }
-    const defs = kind === 'squat' ? null : PATTERNS[kind as Exclude<CameraKind, 'squat'>].checks
+    const F = FORM_DEFAULTS
+    const squatDefs = [
+      { id: 'depth', ok: F.depthOk, bad: F.depthBad }, { id: 'knees', ok: F.kneesOk, bad: F.kneesBad },
+      { id: 'torso', ok: F.leanOk, bad: F.leanBad }, { id: 'heels', ok: F.heelOk, bad: F.heelBad },
+      { id: 'lockout', ok: F.lockOk, bad: F.lockBad },
+    ]
+    const defs = kind === 'squat' ? squatDefs : PATTERNS[kind as Exclude<CameraKind, 'squat'>].checks
     const ids = [...new Set(rs.flatMap(r => Object.keys(r.checks)))]
     out.push('| check | ok / bad now | good p25 / p50 / p75 | bad p25 / p50 / p75 | AUC |', '|---|---|---|---|---|')
     for (const id of ids) {
       const d = defs?.find(c => c.id === id)
       const gv = good.flatMap(r => r.checks[id] ?? []), bv = bad.flatMap(r => r.checks[id] ?? [])
       const hib = d ? d.ok > d.bad : true
-      out.push(`| ${id} | ${d ? `${d.ok} / ${d.bad}` : '(squat engine)'} | ${[0.25, 0.5, 0.75].map(q => f1(pct(gv, q))).join(' / ')} | ${[0.25, 0.5, 0.75].map(q => f1(pct(bv, q))).join(' / ')} | ${f1(auc(gv, bv, hib))} |`)
+      out.push(`| ${id} | ${d ? `${d.ok} / ${d.bad}` : '-'} | ${[0.25, 0.5, 0.75].map(q => f1(pct(gv, q))).join(' / ')} | ${[0.25, 0.5, 0.75].map(q => f1(pct(bv, q))).join(' / ')} | ${f1(auc(gv, bv, hib))} |`)
     }
     out.push('')
   }
   return out.join('\n')
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [dir, ...rest] = process.argv.slice(2)
   if (!dir) { console.error('usage: replay.ts TRACKS_DIR [--out report.md] [--json results.json]'); process.exit(1) }
   const opt = (n: string) => { const i = rest.indexOf(n); return i >= 0 ? rest[i + 1] : undefined }

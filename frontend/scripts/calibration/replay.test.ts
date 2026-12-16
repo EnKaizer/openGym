@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { gunzipSync } from 'node:zlib'
 import { labelOf } from './labels.ts'
 import { replay, report } from './replay.ts'
 import { figure, ramp } from '../../src/lib/movement/test-bodies.ts'
@@ -33,4 +35,21 @@ describe('calibration replay', () => {
     expect(r.signal!.p95).toBeGreaterThan(160)
     expect(report([r])).toContain('## curl, side view')
   })
+})
+
+describe('filmed squats (dataset fixtures)', () => {
+  // Two sets of 12 good squats by one person of the calibration dataset (README.md, CC BY 4.0),
+  // filmed from the front and from the side. Before the calibration neither counted a single rep:
+  // the counter waited for two seconds of standing the set never had, and from the front the
+  // picture's hip barely dropped toward the knee.
+  const load = (name: string) => JSON.parse(gunzipSync(readFileSync(new URL(`./fixtures/${name}`, import.meta.url))).toString('utf8'))
+  for (const view of ['front', 'side'] as const) {
+    it(`counts every rep from the ${view} and scores good form well`, () => {
+      const t = load(`subject_012_squat_good_${view}.json.gz`)
+      const r = replay(t, labelOf(t.src)!)
+      expect(r.reps).toBe(12)
+      const mean = r.scores.reduce((a, b) => a + b, 0) / r.scores.length
+      expect(mean).toBeGreaterThanOrEqual(75)
+    })
+  }
 })

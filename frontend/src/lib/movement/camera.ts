@@ -48,8 +48,8 @@ function squatSession(view: ViewChoice): CameraSession {
   const s = createSquatSession({ view })
   const results: MoveResult[] = []
   return {
-    push(lm, t, aspect = 1) {
-      const out = s.push(lm, t, aspect)
+    push(lm, t, aspect = 1, world = null) {
+      const out = s.push(lm, t, aspect, world)
       const events: MoveEvent[] = out.events.map(e => {
         if (e.type !== 'rep') return e
         const r = fromSquat(e.result)

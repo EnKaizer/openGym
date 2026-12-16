@@ -9,16 +9,17 @@ export interface Label { kind: CameraKind; oneSide: boolean; quality: 'good' | '
 // Order matters: the first match wins.
 const EXERCISES: [RegExp, CameraKind, boolean][] = [
   [/tricep|overhead[ _-]?ext/, 'tricepsOverhead', false],
-  [/shoulder[ _-]?press|overhead[ _-]?press|\bohp\b/, 'overheadPress', false],
+  [/shoulder|overhead[ _-]?press|\bohp\b/, 'overheadPress', false],
   [/curl|bicep/, 'curl', false],
-  [/row/, 'row', false],
+  [/row|(^|\/)back\//, 'row', false],
   [/push[ _-]?up|pushup/, 'pushUp', false],
   [/squat/, 'squat', false],
 ]
 
 export function labelOf(path: string): Label | null {
   const s = path.toLowerCase().replace(/\\/g, '/')
-  if (/side[ _-]?bend/.test(s)) return null
+  // The side bend (the dataset's "abs") is not judged by the camera.
+  if (/side[ _-]?bend|(^|\/)abs\//.test(s)) return null
   const hit = EXERCISES.find(([re]) => re.test(s))
   if (!hit) return null
   const quality = /(^|[^a-z])(good|correct|proper)([^a-z]|$)/.test(s) ? 'good' : /(^|[^a-z])(bad|wrong|incorrect|improper)([^a-z]|$)/.test(s) ? 'bad' : 'unknown'
