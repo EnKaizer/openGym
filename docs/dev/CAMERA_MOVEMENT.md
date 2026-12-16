@@ -28,12 +28,31 @@ zoom the person picks is kept when the camera restarts (a new set, the lighter m
 change starts from that lens's own zoom. A browser that reports no zoom range shows no slider;
 the lens chips and stepping back are left there.
 
-## The rule: the whole skeleton, always
+## Fewest and most points
 
-The skeleton is MediaPipe's full body model, **33 points, never fewer than 32**
-(`lib/pose/landmarks.ts`: `POSE_POINTS`, `MIN_POSE_POINTS`). A pose with fewer points is not taken
-as a body. All 33 are drawn (face, hands and feet included, `SKELETON`), and the screen shows how
-many of them the camera sees right now ("33 de 33 pontos do corpo rastreados").
+The skeleton is MediaPipe's full body model, **33 points: that is the most** (`lib/pose/landmarks.ts`,
+`POSE_POINTS`). All 33 are read and drawn (face, hands and feet included, `SKELETON`). The fewest
+is per movement (`lib/movement/keypoints.ts`): the joints its count is measured on, on one side
+of the body. A curl needs shoulder, elbow and wrist; a squat hip, knee and ankle; a deadlift
+shoulder, hip and knee. They are read off each pattern's own count signal, never listed by hand.
+Joints the checks use beyond those make the score fuller when seen; a check whose joints are
+missing is left out of the score. The screen shows "Pontos-chave visíveis (3 de 3) · 27 de 33 no
+corpo", or which key point is missing ("Falta ver: tornozelo"), and the setup line says which
+points the movement needs.
+
+Until December 2026 the rule was "at least 32 of 33 seen", read as a count of points on screen.
+In practice that made the camera stall: MediaPipe's visibility for a knee or an ankle flickers
+under the trust mark for a frame at a time, and each flicker restarted the getting-ready clock.
+Replayed on the 1,042 calibration videos with that flicker simulated (15% of frames per point),
+85% of sets counted no rep at all. Three changes brought that to 14%, close to the 12% of the
+untouched videos: visibility falls no faster than 1.5 per second (`VIS_FALL_PER_S` in
+`lib/pose/smooth.ts`), so a dip under a quarter second is bridged; a gap under half a second
+while getting ready keeps the clock (`SETUP_GAP_MS`, `setupGapMs`); and a side view reads the far
+side when the near one misses a point, a front squat one leg when the other is cut off.
+
+More points were considered: MediaPipe's hand (21 per hand) and face models add points the
+movements here do not use, and would slow the phone. The body's 33 cover every joint the
+patterns measure.
 
 ## Precision
 

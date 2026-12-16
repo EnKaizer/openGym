@@ -38,6 +38,7 @@
 .sq-done-head{font-size:var(--fs-title3);font-weight:600}
 .sq-pts-seen{position:absolute;inset-inline-start:8px;bottom:52px;padding:4px 8px;border-radius:8px;background:rgba(0,0,0,.6);color:#fff;font-size:var(--fs-caption);font-variant-numeric:tabular-nums}
 .sq-pts-seen.low{color:var(--yellow)}
+.sq-pts-seen.ok{color:var(--green)}
 .sq-kinds{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .sq-kinds .sq-chip{flex:none}
 .sq-setup{font-size:var(--fs-footnote)}
