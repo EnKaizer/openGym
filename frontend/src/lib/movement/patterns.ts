@@ -299,7 +299,9 @@ const P: Pattern[] = [
     return {
       id, kind: 'reps', views: ['side'],
       name: id === 'pushUp' ? 'Push-up' : 'Knee push-up', setup: 'Phone on the floor, side on, head to feet in the picture.',
-      signal: (b, s) => sided(b, s, x => elbow(b, x)), rest: 160, peak: 95,
+      // MediaPipe reads the bottom of a push-up short (about 100 to 130°): a peak of 110 counted
+      // 9 in 10 filmed sets, 95 missed every rep of 1 in 5. Depth is still judged by its check.
+      signal: (b, s) => sided(b, s, x => elbow(b, x)), rest: 160, peak: 110,
       features: (b, s) => ({
         elbow: sided(b, s, x => elbow(b, x)),
         line: sided(b, s, x => hipLine(b, x, end)),
@@ -416,7 +418,8 @@ const P: Pattern[] = [
   {
     id: 'row', kind: 'reps', views: ['side'],
     name: 'Row', setup: 'Phone side on, from hands to hips in the picture.',
-    signal: (b, s) => sided(b, s, x => elbow(b, x)), rest: 150, peak: 95,
+    // Like the push-up, set so 9 in 10 filmed sets count (scripts/calibration).
+    signal: (b, s) => sided(b, s, x => elbow(b, x)), rest: 150, peak: 110,
     features: (b, s) => ({ elbow: sided(b, s, x => elbow(b, x)), lean: sided(b, s, x => torsoLean(b, x)), neck: sided(b, s, x => neck(b, x)) }),
     checks: [
       { id: 'pull', label: 'Full pull', tip: 'Pull further: elbows back past your body.', at: 'peak', key: 'elbow', ok: 90, bad: 115, weight: 3 },
@@ -464,7 +467,7 @@ const P: Pattern[] = [
     id, kind: 'reps', views: ['side', 'front'], alternating: id === 'curl',
     name: id === 'curl' ? 'Biceps curl' : 'Preacher and concentration curl',
     setup: 'Phone side on at chest height, from shoulders to hips in the picture.',
-    signal: (b, s) => (s ? elbow(b, s) : sided(b, s, x => elbow(b, x))), rest: 150, peak: 70,
+    signal: (b, s) => (s ? elbow(b, s) : sided(b, s, x => elbow(b, x))), rest: 150, peak: 80,
     features: (b, s) => ({ elbow: sided(b, s, x => elbow(b, x)), drift: sided(b, s, x => armUp(b, x)), lean: sided(b, s, x => torsoLean(b, x)) }),
     checks: [
       { id: 'squeeze', label: 'Full curl', tip: 'Curl all the way up.', at: 'peak', key: 'elbow', ok: 75, bad: 100, weight: 2 },
