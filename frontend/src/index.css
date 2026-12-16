@@ -140,15 +140,13 @@
   --on-acc:#ffffff;
 }
 
-/* The brand's own green, the logo's #a3e635 (1.4.5, the default for a new profile). Far lighter than
-   the system colours, so everything filled with it carries the brand's near-black (#0c0e12, 12.8:1)
-   and a switch's white knob gets its hairline ring. With this accent the status green (a done day,
-   a tick, the green settings tiles) is the same green, so the screen shows one green, not two; a
-   glyph on a green tile turns dark with it (--on-green, below). In the light theme the fill steps to
-   #84cc16, the next shade of the same lime, which still reads on white, and text takes #4a7a0e
-   (4.6:1 on the page, 5.2:1 on a card). */
-:root[data-accent="brand"] { --acc:#a3e635; --acc-2:#84cc16; --on-acc:#0c0e12; --knob-ring:rgba(0,0,0,.28); --green:#a3e635; --on-green:#0c0e12 }
-:root[data-theme="light"][data-accent="brand"] { --acc:#84cc16; --acc-2:#65a30d; --green:#84cc16; --green-ink:#4a7a0e; --win-ink:#4a7a0e }
+/* The brand's own orange (EnKaizer fork, 2026-12: orange and black are the identity; the default
+   for a new profile). Black text on it (#0c0e12, 6.8:1) and a hairline ring on a switch's white
+   knob. The status green (a done day, a tick) stays the system green, apart from the brand. In the
+   light theme the fill steps to #f25c05 (5.8:1 with the near-black), and text takes #a84000 (5.5:1
+   on the page). */
+:root[data-accent="brand"] { --acc:#ff6b00; --acc-2:#e05a00; --on-acc:#0c0e12; --knob-ring:rgba(0,0,0,.28) }
+:root[data-theme="light"][data-accent="brand"] { --acc:#f25c05; --acc-2:#d14e00 }
 /* the other accents: Apple's system colours, so a recolour never looks off-system */
 :root[data-accent="lime"]  { --acc:var(--green);  --acc-2:#248a3d; --on-acc:#000 }
 :root[data-accent="sky"]   { --acc:var(--blue);   --acc-2:#0060df; --on-acc:#fff }
@@ -161,7 +159,7 @@
 /* --acc-ink in the light theme, per preset: 4.5:1 or better on both --bg (#f2f2f7) and white. A
    colour of the user's own gets its --acc-ink inline from lib/accent.js (inkIn), to the same 4.5:1
    in both themes (redesign 1.4.5, P12). */
-:root[data-theme="light"][data-accent="brand"] { --acc-ink:#4a7a0e }
+:root[data-theme="light"][data-accent="brand"] { --acc-ink:#a84000 }
 :root[data-theme="light"][data-accent="lime"]  { --acc-ink:#1a7f37 }
 :root[data-theme="light"][data-accent="sky"]   { --acc-ink:#0062cc }
 :root[data-theme="light"][data-accent="orange"]{ --acc-ink:#a85200 }
@@ -215,8 +213,8 @@ input,textarea,[contenteditable]{caret-color:var(--acc-ink)}
     --label-dim:var(--label-2);
     --sep:rgba(60,60,67,.6); --sep-op:rgba(60,60,67,.5);
   }
-  /* The brand's green keeps its own shades; its words go one step deeper (7:1 on white). */
-  :root[data-theme="light"][data-accent="brand"]{ --green-ink:#3f6212; --acc-ink:#3f6212; --win-ink:#3f6212 }
+  /* The brand's orange keeps its own fill a shade deeper; its words go one step further (7:1 on white). */
+  :root[data-theme="light"][data-accent="brand"]{ --acc-2:#b84300; --acc-ink:#8f3600 }
 }
 
 /* ---------------------------------------------------------------- reset -- */

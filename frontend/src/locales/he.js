@@ -5701,6 +5701,7 @@ export default {
   "Your own code for this set": "הקוד שלך לסט הזה",
   "openGym dark": "openGym כהה",
   "openGym green": "openGym ירוק",
+  "openGym orange": "openGym כתום",
   "A model on your network": "מודל ברשת שלך",
   "A paid ChatGPT plan, on the web. Business and Enterprise workspaces decide whether members may add their own.": "מנוי ChatGPT בתשלום, באתר. סביבות Business ו-Enterprise מחליטות אם חברים יכולים להוסיף משלהם.",
   "Add openGym to the assistant app you already pay for": "הוספת openGym לאפליקציית העוזר שכבר משלמים עליה",
