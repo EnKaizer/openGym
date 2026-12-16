@@ -1,5 +1,5 @@
 // From jpodlasnisky/openGym, branch feat/camera-reps (AGPL-3.0-or-later), kept with its author's credit.
-// The skeleton over the live camera: one line per SKELETON edge and a dot per joint, scaled into
+// The skeleton over the live camera: all 33 points, one line per SKELETON edge and a dot per joint, scaled into
 // the box where the video frame is shown (containRect below gives it). A point
 // MediaPipe is unsure of (visibility under minV) is left out with its lines, so a guess is never
 // drawn as if it were seen.

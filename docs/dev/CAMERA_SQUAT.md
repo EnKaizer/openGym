@@ -66,4 +66,4 @@ MediaPipe (`@mediapipe/tasks-vision` and the Pose Landmarker models) is Apache-2
 
 - Record real sets (side and front, a few people, phones) and tune the thresholds on them.
 - Show the score next to the set as its own field, not only in the note, and chart it over time.
-- More exercises on the same pipeline (push-up, lunge, deadlift hinge).
+- Every other movement now runs on the movement engine: docs/dev/CAMERA_MOVEMENT.md.

@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
-// The camera squat check from a squat's ⋯ menu: offered only with the camreps module on and only
-// on a squat, and its Save writes the counted reps and the score into the first open working set
-// and ticks it. The camera itself is replaced by a button that saves (views/SquatCheck.tsx has the
-// real one), so this tests the workout's side only.
+// The camera form check from an exercise's ⋯ menu: offered only with the camreps module on and only
+// on an exercise a movement pattern judges, and its Save writes the counted reps (or a hold's
+// seconds) and the score into the first open working set and ticks it. The camera itself is
+// replaced by a button that saves (views/MovementCheck.tsx has the real one), so this tests the
+// workout's side only.
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
@@ -13,17 +14,20 @@ import { useUI } from '../store/useUI.js'
 
 vi.mock('../lib/sound.js', () => ({ prepareAudio: vi.fn(), beep: vi.fn(), chime: vi.fn(), vibrate: vi.fn(), alertBuzz: vi.fn(), unlock: vi.fn() }))
 vi.mock('../lib/api.js', () => ({ api: vi.fn(() => Promise.resolve({})), appBase: () => '/' }))
-vi.mock('./SquatCheck.tsx', () => ({
-  SquatCamera: ({ onSave, onCancel }) => <div>
-    <button type="button" className="fake-save" onClick={() => onSave({ reps: 7, average: 82, tip: 'Keep your chest up.' })}>save</button>
+const camera = vi.hoisted(() => ({ last: null }))
+vi.mock('./MovementCheck.tsx', () => ({
+  MovementCamera: props => { camera.last = props; const { onSave, onCancel } = props; return <div>
+    <button type="button" className="fake-save" onClick={() => onSave({ reps: 7, average: 82, tip: 'Keep your chest up.', sides: props.oneSide ? { L: 4, R: 3 } : null, secs: props.kind === 'plank' ? 45 : null })}>save</button>
     <button type="button" className="fake-cancel" onClick={onCancel}>cancel</button>
-  </div>,
+  </div> },
 }))
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 const clone = v => JSON.parse(JSON.stringify(v))
 const SQUAT = '0043'
 const BENCH = '0025'
+const PLANK = '0463'
+const STRETCH = '1906'
 
 let root, container, sheetRoot, sheetContainer
 afterEach(() => {
@@ -35,12 +39,12 @@ afterEach(() => {
   useUI.setState({ sheets: [] })
 })
 
-function mount(id, { camreps = true, sets } = {}) {
+function mount(id, { camreps = true, sets, target = { sets: 2, reps: 5, weight: 60 } } = {}) {
   const S = clone(DEF)
   S.modules = { camreps }
   S.active = {
     id: 'session', d: '2026-12-16', start: Date.now(), name: 'Legs', cur: 0, workoutView: 'list',
-    entries: [{ id, target: { sets: 2, reps: 5, weight: 60 }, sets: sets || [{ w: 60, r: 5, done: false }, { w: 60, r: 5, done: false }] }],
+    entries: [{ id, target, sets: sets || [{ w: 60, r: 5, done: false }, { w: 60, r: 5, done: false }] }],
   }
   useStore.setState({ S, user: null })
   container = document.createElement('div')
@@ -80,11 +84,28 @@ describe('counting a squat set with the camera', () => {
     mount(SQUAT)
     expect(cameraItem()).toBeTruthy()
   })
-  it('is not offered with the module off, or on a bench press', () => {
+  it('is not offered with the module off, or on a stretch', () => {
     mount(SQUAT, { camreps: false })
     expect(cameraItem()).toBeUndefined()
     act(() => root.unmount()); container.remove()
+    mount(STRETCH)
+    expect(cameraItem()).toBeUndefined()
+  })
+  it('is offered on a bench press too, judged as a press', async () => {
     mount(BENCH)
+    const c = await openCamera()
+    expect(camera.last).toMatchObject({ kind: 'benchPress', oneSide: false })
+    act(() => c.querySelector('.fake-save').click())
+    expect(sets()[0]).toMatchObject({ r: 7, done: true })
+  })
+  it('times a plank set up for time and logs its seconds; a plank set up for reps is not offered', async () => {
+    mount(PLANK, { target: { sets: 2, mode: 'time', sec: 30 }, sets: [{ sec: 30, done: false }] })
+    const c = await openCamera()
+    expect(camera.last.kind).toBe('plank')
+    act(() => c.querySelector('.fake-save').click())
+    expect(sets()[0]).toMatchObject({ sec: 45, done: true })
+    act(() => root.unmount()); container.remove()
+    mount(PLANK, { target: { sets: 2, mode: 'reps', reps: 5 } })
     expect(cameraItem()).toBeUndefined()
   })
   it('saves the reps and the score into the first open set and ticks it', async () => {

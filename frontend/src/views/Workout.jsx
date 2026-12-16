@@ -94,7 +94,8 @@ import { RecordMark, RecordHintLine } from '../components/SetRecord.jsx'
 import { setNoteOf, withSetNote } from '../lib/set-notes.js'
 import { SET_TAGS, setTagOf, setTagName, withSetTag } from '../lib/set-tags.js'
 import { isOn } from '../lib/modules.js'
-import { canCountWithCamera } from '../lib/squat/eligible.ts'
+import { cameraPlan } from '../lib/movement/eligible.ts'
+import { camT } from '../lib/movement/copy.ts'
 import { pickSetToLog, withCameraLine } from '../lib/squat/log-set.ts'
 import CardioEffortChip from '../components/CardioEffortChip.jsx'
 import { tempoSheet, tempoGuideSheet, repHoldGuideSheet, TempoTag, RepHoldTag } from '../components/Tempo.jsx'
@@ -105,7 +106,7 @@ import { BandChips } from '../components/Bands.jsx'
 import { isoDir } from '../lib/bidi.js'
 
 // Loaded when the camera opens, so the workout screen never carries it.
-const SquatCamera = lazy(() => import('./SquatCheck.tsx').then(m => ({ default: m.SquatCamera })))
+const MovementCamera = lazy(() => import('./MovementCheck.tsx').then(m => ({ default: m.MovementCamera })))
 
 // How long after a key starts a hold the same key is not yet its "Done" (#133). A USB button
 // that bounces, or a double press, sends two presses a moment apart: the first starts the hold,
@@ -640,6 +641,7 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, on
     const at = setSpanAt(entry.sets, i)[0]
     filmSetSheet({ entry: entryIdx, set: at }, t('Film {0}', setTitle(entry.sets[at], at)))
   }
+  const cameraPlanOf = onCameraCount ? cameraPlan(entry, ex) : null
   const openMore = () => menuSheet({
     title: exerciseNameFor(ex),
     titleClass: exerciseNameClass(ex),
@@ -649,8 +651,9 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, on
         onSwap && { icon: 'swap', label: t('Swap exercise'), onClick: onSwap, disabled: busy },
         // The slot's planned backups (#649), one tap each: the machine is taken, the plan says what next.
         ...(onSwapBackup ? backups.map(b => ({ icon: 'swap', label: t('Swap to {0}', exerciseNameText(b)), sub: entry.target?.subCfg?.[b.id] ? t('Planned backup, with its own plan') : t('Planned backup, same sets and reps'), onClick: () => onSwapBackup(b.id), disabled: busy })) : []),
-        // The camera counts a set of squats and scores each rep (views/SquatCheck.tsx, camreps module).
-        onCameraCount && isOn(S, 'camreps') && canCountWithCamera(entry, ex?.n) && { icon: 'camera', label: t('Count with the camera'), sub: t('Reps and a score for each one'), onClick: onCameraCount },
+        // The camera counts a set (or times a hold) and scores each rep, on every exercise a movement
+        // pattern judges (views/MovementCheck.tsx, lib/movement, camreps module).
+        onCameraCount && isOn(S, 'camreps') && cameraPlanOf && { icon: 'camera', label: t('Count with the camera'), sub: cameraPlanOf.hold ? camT('Time and a form score') : t('Reps and a score for each one'), onClick: () => onCameraCount(cameraPlanOf) },
         { icon: 'sunrise', label: t('Add warm-up set'), onClick: onAddWarmup },
         // Today's warm-ups as the routine's own from now on (#525, lib/warmup-ramp.js).
         onKeepWarmups && { icon: 'sunrise', label: t('Keep these warm-ups'), sub: t('Saved in the routine, scaled to your work weight'), onClick: onKeepWarmups },
@@ -1905,29 +1908,35 @@ function ActiveWorkout() {
     if (coachOk) swapActiveWorkoutExercise(idx, { askCoach: () => workoutCoachSheet(idx, 'busy') })
     else swapActiveWorkoutExercise(idx)
   }
-  // The camera squat check (views/SquatCheck.tsx). Save writes the count into the first working
-  // set not done yet (adding one when all are done), puts the score in the set's note and ticks
-  // it, so the rest timer and the progression read it like a hand-logged set. Full screen with
-  // no sheet around it: a sheet's transform would clip the fixed-position camera.
-  const logCameraSet = (idx, r) => {
+  // The camera form check (views/MovementCheck.tsx). Save writes the count (or a hold's seconds)
+  // into the first working set not done yet (adding one when all are done), puts the score in the
+  // set's note and ticks it, so the rest timer and the progression read it like a hand-logged set.
+  // A per-side row gets each side's count. Full screen with no sheet around it: a sheet's
+  // transform would clip the fixed-position camera.
+  const logCameraSet = (idx, r, plan) => {
     let i = pickSetToLog(useStore.getState().S.active?.entries[idx]?.sets)
     if (i < 0) {
       addSet(idx)
       i = useStore.getState().S.active.entries[idx].sets.length - 1
     }
-    setField(idx, i, 'r', r.reps)
+    const row = useStore.getState().S.active.entries[idx].sets[i]
+    const sideRow = isSideSet(row) && r.sides
+    if (plan?.hold) setField(idx, i, 'sec', r.secs ?? 0)
+    else if (sideRow) mutEntry(idx, e => { e.sets[i] = setSideField(setSideField(e.sets[i], 'L', 'r', r.sides.L), 'R', 'r', r.sides.R) })
+    else setField(idx, i, 'r', r.reps)
     const line = t('Camera: {0}/100.', r.average) + (r.tip ? ' ' + r.tip : '')
     mutEntry(idx, e => { e.sets[i] = withSetNote(e.sets[i], withCameraLine(e.sets[i].note, line)) })
-    toggle(idx, i)
+    if (sideRow) { toggle(idx, i, 'L', { quiet: true }); toggle(idx, i, 'R') } else toggle(idx, i)
   }
-  const openCameraCount = idx => useUI.getState().openSheet(close => (
+  const openCameraCount = (idx, plan) => useUI.getState().openSheet(close => (
     <Suspense fallback={null}>
-      <SquatCamera onCancel={close} onSave={r => { close(); logCameraSet(idx, r) }} />
+      <MovementCamera kind={plan.kind} oneSide={plan.oneSide} title={exerciseNameFor(exOr(useStore.getState().S.active?.entries[idx]?.id))}
+        onCancel={close} onSave={r => { close(); logCameraSet(idx, r, plan) }} />
     </Suspense>
   ), { kind: 'viewer', locked: true })
   const blockProps = idx => ({
     editing,
-    onCameraCount: editing ? null : () => openCameraCount(idx),
+    onCameraCount: editing ? null : plan => openCameraCount(idx, plan),
     onSwap: () => swapExercise(idx),
     onSwapBackup: id => {
       if (focusMode) focusPointerEpoch.current++
