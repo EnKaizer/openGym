@@ -79,7 +79,8 @@ describe('Home body measurements card', () => {
 
   it('hides and comes back through its own switch, which an older app keeps', () => {
     const s = clone(DEF)
-    expect(cardState(s, 'home', 'measurements')).toBe('shown')
+    // folded to one line by default (Liquid Glass Home)
+    expect(cardState(s, 'home', 'measurements')).toBe('folded')
     setCardState(s, 'home', 'measurements', 'hidden')
     expect(s.showMeasureCard).toBe(false)
     expect(layoutOf(s, 'home').hidden).toContain('measurements')
@@ -91,7 +92,7 @@ describe('Home body measurements card', () => {
     expect(s.showMeasureCard).toBe(true)
     expect(cardState(s, 'home', 'measurements')).toBe('folded')
     resetLayout(s, 'home')
-    expect(cardState(s, 'home', 'measurements')).toBe('shown')
+    expect(cardState(s, 'home', 'measurements')).toBe('folded')
   })
 
   it('sits after the weight card, also in an order stored before it existed', () => {

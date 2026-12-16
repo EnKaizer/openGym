@@ -11,6 +11,8 @@ import { registerDailyFormSource } from './lib/daily-form.js'
 import './admin.css'
 import './coach.css'
 import './index.css'
+// Liquid Glass (glass.css) goes over the design system, so it is imported after it.
+import './glass.css'
 import { hideBoot, handOverFromLaunchScreen } from './lib/boot.js'
 import { guardFocusZoom } from './lib/viewport-zoom.js'
 import { initBuildCaps } from './lib/channel.js'
