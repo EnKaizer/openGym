@@ -4,6 +4,34 @@
 import pt from './pt.js'
 
 export const PT_BR_OVERRIDES = {
+  // --- Camera squat check (views/SquatCheck.tsx, experimental) ---
+  "Camera angle": "Ângulo da câmera",
+  "Camera squat check (experimental)": "Análise de agachamento pela câmera (experimental)",
+  "Clean rep.": "Repetição perfeita.",
+  "Depth": "Profundidade",
+  "Film your squats: each rep is counted and gets a score.": "Filme seus agachamentos: cada repetição é contada e ganha uma nota.",
+  "From the front": "De frente",
+  "From the front: depth, knees and heels are checked.": "De frente: profundidade, joelhos e calcanhares são avaliados.",
+  "From the side": "De lado",
+  "From the side: depth, chest and heels are checked.": "De lado: profundidade, peito e calcanhares são avaliados.",
+  "Go lower: hips down to your knees.": "Desça mais: quadril até a altura dos joelhos.",
+  "Heels": "Calcanhares",
+  "Keep your chest up.": "Mantenha o peito aberto.",
+  "Keep your heels down.": "Mantenha os calcanhares no chão.",
+  "Knees": "Joelhos",
+  "Loading the pose model…": "Carregando o modelo de pose…",
+  "New set": "Nova série",
+  "No live camera here (a browser only offers one on HTTPS).": "Sem câmera ao vivo aqui (o navegador só oferece em HTTPS).",
+  "Nothing leaves your device: the picture is read here and never saved.": "Nada sai do seu aparelho: a imagem é lida aqui e nunca é salva.",
+  "Push your knees out over your toes.": "Empurre os joelhos para fora, na linha dos pés.",
+  "Ready. Squat when you want.": "Pronto. Agache quando quiser.",
+  "Squat check": "Análise de agachamento",
+  "Stand all the way up between reps.": "Suba até ficar totalmente em pé entre as repetições.",
+  "Stand still, whole body in the picture, to start.": "Fique parado, com o corpo inteiro na imagem, para começar.",
+  "Standing tall": "Totalmente em pé",
+  "Step back into the picture.": "Volte para a imagem.",
+  "The camera is switched off for openGym. Allow it in your settings, then come back.": "A câmera está desligada para o openGym. Libere nas configurações e volte aqui.",
+  "The pose reader could not start on this device.": "O leitor de pose não conseguiu iniciar neste aparelho.",
   // --- Community: someone else's routine or exercise says it is community-made (Discord 12-11) ---
   "Made by someone in the community, not by a coach. Train within your limits.": "Feito por alguém da comunidade, não por um treinador. Treine dentro dos seus limites.",
   // --- Home: change today's plan in rotation mode (#1974) ---

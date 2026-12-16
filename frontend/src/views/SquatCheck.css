@@ -1,0 +1,35 @@
+/* The squat check (views/SquatCheck.tsx): the camera's frame shown whole, the skeleton canvas
+   laid over it, the count and the last rep's score on top, the reps listed under it. */
+.sq{display:grid;gap:12px}
+.sq-stage{position:relative;aspect-ratio:3/4;max-height:70vh;width:100%;overflow:hidden;border-radius:var(--r-card);background:#000}
+.sq-video,.sq-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sq-video{object-fit:contain}
+.sq-canvas{pointer-events:none}
+.sq-video.mirror,.sq-canvas.mirror{transform:scaleX(-1)}
+.sq-wait{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:var(--fs-subhead)}
+.sq-msg{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center;color:#fff}
+.sq-msg .icn{font-size:2rem}
+.sq-count,.sq-score{position:absolute;top:8px;display:grid;justify-items:center;padding:8px 12px;border-radius:12px;background:rgba(0,0,0,.6);color:#fff;font-variant-numeric:tabular-nums}
+.sq-count{inset-inline-start:8px}
+.sq-count b,.sq-score b{font-size:var(--fs-title2, 1.6rem);line-height:1.1}
+.sq-count span{font-size:var(--fs-caption)}
+.sq-score{inset-inline-end:8px;max-width:55%;text-align:center}
+.sq-score span{font-size:var(--fs-caption);line-height:1.3}
+.sq-score.good b{color:var(--green)}
+.sq-score.fair b{color:var(--yellow)}
+.sq-score.poor b{color:var(--red)}
+.sq-prompt{position:absolute;inset-inline:8px;bottom:8px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.6);color:#fff;font-size:var(--fs-footnote);text-align:center}
+.sq-controls{display:grid;gap:10px}
+.sq-row{display:flex;flex-wrap:wrap;gap:6px}
+.sq-chip{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:6px 14px;border-radius:99px;background:var(--surface-2);color:var(--label);font-size:var(--fs-subhead)}
+.sq-chip.on{background:var(--acc);color:var(--on-acc)}
+.sq-reps{display:grid;gap:8px}
+.sq-sum{font-size:var(--fs-subhead)}
+.sq-reps ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.sq-rep{display:grid;grid-template-columns:2ch 3.5ch 1fr;gap:10px;align-items:start;padding:10px 12px;border-radius:var(--r-card);background:var(--surface-2)}
+.sq-n{color:var(--label-2);font-variant-numeric:tabular-nums}
+.sq-pts{font-weight:600;font-variant-numeric:tabular-nums}
+.sq-pts.good{color:var(--green)}
+.sq-pts.fair{color:var(--yellow)}
+.sq-pts.poor{color:var(--red)}
+.sq-tip{display:grid;gap:2px}
