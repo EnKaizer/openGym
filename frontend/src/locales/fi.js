@@ -6080,6 +6080,12 @@ export default {
   "Every rep: into position, hold {0} s, back to rest. The workout has a guide that counts it.": "Joka toisto: asentoon, pidä {0} s, takaisin lepoon. Treenissä opas laskee puolestasi.",
   "For rehab and control work: stop in the position on every rep. 0 is off.": "Kuntoutukseen ja hallittuun liikkeeseen: pysähdy asentoon joka toistossa. 0 on pois.",
   // --- Camera squat check (views/SquatCheck.tsx, experimental) ---
+  "Camera: {0}/100.": "Kamera: {0}/100.",
+  "Count with the camera": "Laske kameralla",
+  "Finish set": "Lopeta sarja",
+  "Reps and a score for each one": "Toistot ja arvosana jokaiselle",
+  "Save to set": "Tallenna sarjaan",
+  "{0} reps, average score {1}": "{0} toistoa, keskiarvo {1}",
   "Camera angle": "Kamerakulma",
   "Camera squat check (experimental)": "Kyykkytarkistus kameralla (kokeellinen)",
   "Clean rep.": "Puhdas toisto.",

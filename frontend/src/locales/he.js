@@ -6080,6 +6080,12 @@ export default {
   "Every rep: into position, hold {0} s, back to rest. The workout has a guide that counts it.": "כל חזרה: לתנוחה, החזק {0} ש׳, חזרה למנוחה. באימון מדריך סופר בשבילך.",
   "For rehab and control work: stop in the position on every rep. 0 is off.": "לשיקום ולעבודה מבוקרת: עצור בתנוחה בכל חזרה. 0 זה כבוי.",
   // --- Camera squat check (views/SquatCheck.tsx, experimental) ---
+  "Camera: {0}/100.": "מצלמה: {0}/100.",
+  "Count with the camera": "ספירה במצלמה",
+  "Finish set": "סיום הסט",
+  "Reps and a score for each one": "חזרות וציון לכל אחת",
+  "Save to set": "שמירה בסט",
+  "{0} reps, average score {1}": "{0} חזרות, ציון ממוצע {1}",
   "Camera angle": "זווית מצלמה",
   "Camera squat check (experimental)": "בדיקת סקוואט במצלמה (ניסיוני)",
   "Clean rep.": "חזרה נקייה.",

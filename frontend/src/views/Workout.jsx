@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { Fragment, lazy, Suspense, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { groupRoutines, folderOpen, setFolderOpen } from '../lib/routine-folders.js'
 import { isFavRoutine } from '../lib/routine-favs.js'
 import { sessionRoutineNotes } from '../lib/routine-note.ts'
@@ -91,9 +91,11 @@ import { formulaOf } from '../lib/onerm.ts'
 import { cues } from '../lib/spoken-cues.js'
 import { recordBaseline, entryRecords, recordHint, liveRecordsOn, recordHintsOn, recordSoundOn } from '../lib/set-records.js'
 import { RecordMark, RecordHintLine } from '../components/SetRecord.jsx'
-import { setNoteOf } from '../lib/set-notes.js'
+import { setNoteOf, withSetNote } from '../lib/set-notes.js'
 import { SET_TAGS, setTagOf, setTagName, withSetTag } from '../lib/set-tags.js'
 import { isOn } from '../lib/modules.js'
+import { canCountWithCamera } from '../lib/squat/eligible.ts'
+import { pickSetToLog, withCameraLine } from '../lib/squat/log-set.ts'
 import CardioEffortChip from '../components/CardioEffortChip.jsx'
 import { tempoSheet, tempoGuideSheet, repHoldGuideSheet, TempoTag, RepHoldTag } from '../components/Tempo.jsx'
 import { repHoldOf } from '../lib/rep-hold.ts'
@@ -101,6 +103,9 @@ import { tempoOf, normalizeTempo, guideReps } from '../lib/tempo.js'
 import { usesBands, setBandsOf, toggleSetBand, bandsOf } from '../lib/bands.js'
 import { BandChips } from '../components/Bands.jsx'
 import { isoDir } from '../lib/bidi.js'
+
+// Loaded when the camera opens, so the workout screen never carries it.
+const SquatCamera = lazy(() => import('./SquatCheck.tsx').then(m => ({ default: m.SquatCamera })))
 
 // How long after a key starts a hold the same key is not yet its "Done" (#133). A USB button
 // that bounces, or a double press, sends two presses a moment apart: the first starts the hold,
@@ -219,7 +224,7 @@ function LadderNext ({ entry, next }) {
   </div>
 }
 
-function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, onToggleSide, onField, onAddSet, onRemoveSet, onAddWarmup, onKeepWarmups, onAskCoach, onRemoveSetAt, onCopySetAt, onStartTimed, onPairPrev, onPairNext, onSetRowRef, onProgressionSettings, onRest, onNoProg, routineUpdate, onSwap, onSwapBackup, onMoveUp, onMoveDown, canMoveUp, canMoveDown, onRemoveExercise, busy }) {
+function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, onToggleSide, onField, onAddSet, onRemoveSet, onAddWarmup, onKeepWarmups, onAskCoach, onRemoveSetAt, onCopySetAt, onStartTimed, onPairPrev, onPairNext, onSetRowRef, onProgressionSettings, onRest, onNoProg, routineUpdate, onSwap, onSwapBackup, onCameraCount, onMoveUp, onMoveDown, canMoveUp, canMoveDown, onRemoveExercise, busy }) {
   // The block reads the state as its exercise sees it (lib/ex-unit.js): in the exercise's own
   // weight unit when it has one (#657), so its rows, steppers, plates, owned weights, "last time"
   // and records all speak that unit. Every change goes through inEntryUnit or the parent's
@@ -644,6 +649,8 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, on
         onSwap && { icon: 'swap', label: t('Swap exercise'), onClick: onSwap, disabled: busy },
         // The slot's planned backups (#649), one tap each: the machine is taken, the plan says what next.
         ...(onSwapBackup ? backups.map(b => ({ icon: 'swap', label: t('Swap to {0}', exerciseNameText(b)), sub: entry.target?.subCfg?.[b.id] ? t('Planned backup, with its own plan') : t('Planned backup, same sets and reps'), onClick: () => onSwapBackup(b.id), disabled: busy })) : []),
+        // The camera counts a set of squats and scores each rep (views/SquatCheck.tsx, camreps module).
+        onCameraCount && isOn(S, 'camreps') && canCountWithCamera(entry, ex?.n) && { icon: 'camera', label: t('Count with the camera'), sub: t('Reps and a score for each one'), onClick: onCameraCount },
         { icon: 'sunrise', label: t('Add warm-up set'), onClick: onAddWarmup },
         // Today's warm-ups as the routine's own from now on (#525, lib/warmup-ramp.js).
         onKeepWarmups && { icon: 'sunrise', label: t('Keep these warm-ups'), sub: t('Saved in the routine, scaled to your work weight'), onClick: onKeepWarmups },
@@ -1898,8 +1905,29 @@ function ActiveWorkout() {
     if (coachOk) swapActiveWorkoutExercise(idx, { askCoach: () => workoutCoachSheet(idx, 'busy') })
     else swapActiveWorkoutExercise(idx)
   }
+  // The camera squat check (views/SquatCheck.tsx). Save writes the count into the first working
+  // set not done yet (adding one when all are done), puts the score in the set's note and ticks
+  // it, so the rest timer and the progression read it like a hand-logged set. Full screen with
+  // no sheet around it: a sheet's transform would clip the fixed-position camera.
+  const logCameraSet = (idx, r) => {
+    let i = pickSetToLog(useStore.getState().S.active?.entries[idx]?.sets)
+    if (i < 0) {
+      addSet(idx)
+      i = useStore.getState().S.active.entries[idx].sets.length - 1
+    }
+    setField(idx, i, 'r', r.reps)
+    const line = t('Camera: {0}/100.', r.average) + (r.tip ? ' ' + r.tip : '')
+    mutEntry(idx, e => { e.sets[i] = withSetNote(e.sets[i], withCameraLine(e.sets[i].note, line)) })
+    toggle(idx, i)
+  }
+  const openCameraCount = idx => useUI.getState().openSheet(close => (
+    <Suspense fallback={null}>
+      <SquatCamera onCancel={close} onSave={r => { close(); logCameraSet(idx, r) }} />
+    </Suspense>
+  ), { kind: 'viewer', locked: true })
   const blockProps = idx => ({
     editing,
+    onCameraCount: editing ? null : () => openCameraCount(idx),
     onSwap: () => swapExercise(idx),
     onSwapBackup: id => {
       if (focusMode) focusPointerEpoch.current++

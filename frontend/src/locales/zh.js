@@ -6173,6 +6173,12 @@ export default {
   "Every rep: into position, hold {0} s, back to rest. The workout has a guide that counts it.": "每一次：到位，保持 {0} 秒，回到放松。训练中会有引导帮你计数。",
   "For rehab and control work: stop in the position on every rep. 0 is off.": "适合康复和控制训练：每一次都在该姿势停住。0 为关闭。",
   // --- Camera squat check (views/SquatCheck.tsx, experimental) ---
+  "Camera: {0}/100.": "摄像头：{0}/100。",
+  "Count with the camera": "用摄像头计数",
+  "Finish set": "结束这组",
+  "Reps and a score for each one": "次数和每次的评分",
+  "Save to set": "保存到这组",
+  "{0} reps, average score {1}": "{0} 次，平均分 {1}",
   "Camera angle": "摄像头角度",
   "Camera squat check (experimental)": "摄像头深蹲检查（实验性）",
   "Clean rep.": "动作标准。",

@@ -6220,6 +6220,12 @@ export default {
   "Every rep: into position, hold {0} s, back to rest. The workout has a guide that counts it.": "Varje rep: in i positionen, håll {0} s, tillbaka till vila. Under passet räknar en guide åt dig.",
   "For rehab and control work: stop in the position on every rep. 0 is off.": "För rehab och kontrollerat arbete: stanna i positionen på varje rep. 0 är av.",
   // --- Camera squat check (views/SquatCheck.tsx, experimental) ---
+  "Camera: {0}/100.": "Kamera: {0}/100.",
+  "Count with the camera": "Räkna med kameran",
+  "Finish set": "Avsluta set",
+  "Reps and a score for each one": "Repetitioner och ett betyg för varje",
+  "Save to set": "Spara i setet",
+  "{0} reps, average score {1}": "{0} repetitioner, snittbetyg {1}",
   "Camera angle": "Kameravinkel",
   "Camera squat check (experimental)": "Knäböjskoll med kamera (experimentell)",
   "Clean rep.": "Ren repetition.",

@@ -6173,6 +6173,12 @@ export default {
   "Every rep: into position, hold {0} s, back to rest. The workout has a guide that counts it.": "매 반복: 자세를 잡고 {0}초 유지한 뒤 휴식 자세로. 운동 중에는 가이드가 대신 세어 줘요.",
   "For rehab and control work: stop in the position on every rep. 0 is off.": "재활과 통제된 운동용: 매 반복마다 그 자세에서 멈춰요. 0이면 꺼짐.",
   // --- Camera squat check (views/SquatCheck.tsx, experimental) ---
+  "Camera: {0}/100.": "카메라: {0}/100.",
+  "Count with the camera": "카메라로 세기",
+  "Finish set": "세트 마치기",
+  "Reps and a score for each one": "반복 횟수와 각 반복의 점수",
+  "Save to set": "세트에 저장",
+  "{0} reps, average score {1}": "{0}회, 평균 점수 {1}",
   "Camera angle": "카메라 각도",
   "Camera squat check (experimental)": "카메라 스쿼트 체크 (실험적)",
   "Clean rep.": "깔끔한 반복입니다.",

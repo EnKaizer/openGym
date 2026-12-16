@@ -6173,6 +6173,12 @@ export default {
   "Every rep: into position, hold {0} s, back to rest. The workout has a guide that counts it.": "Her tekrar: pozisyona gel, {0} sn tut, dinlenmeye dön. Antrenmanda bir rehber senin için sayar.",
   "For rehab and control work: stop in the position on every rep. 0 is off.": "Rehabilitasyon ve kontrollü çalışma için: her tekrarda pozisyonda kal. 0 kapalı demek.",
   // --- Camera squat check (views/SquatCheck.tsx, experimental) ---
+  "Camera: {0}/100.": "Kamera: {0}/100.",
+  "Count with the camera": "Kamerayla say",
+  "Finish set": "Seti bitir",
+  "Reps and a score for each one": "Tekrarlar ve her birine puan",
+  "Save to set": "Sete kaydet",
+  "{0} reps, average score {1}": "{0} tekrar, ortalama puan {1}",
   "Camera angle": "Kamera açısı",
   "Camera squat check (experimental)": "Kamerayla squat kontrolü (deneysel)",
   "Clean rep.": "Temiz tekrar.",

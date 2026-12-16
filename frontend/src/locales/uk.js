@@ -6170,6 +6170,12 @@ export default {
   "Every rep: into position, hold {0} s, back to rest. The workout has a guide that counts it.": "Кожен повтор: у позицію, утримуй {0} с, назад у спокій. На тренуванні підказка рахує за тебе.",
   "For rehab and control work: stop in the position on every rep. 0 is off.": "Для реабілітації та контрольованої роботи: завмирай у позиції на кожному повторі. 0 = вимк.",
   // --- Camera squat check (views/SquatCheck.tsx, experimental) ---
+  "Camera: {0}/100.": "Камера: {0}/100.",
+  "Count with the camera": "Рахувати камерою",
+  "Finish set": "Завершити підхід",
+  "Reps and a score for each one": "Повтори й оцінка кожного",
+  "Save to set": "Зберегти в підхід",
+  "{0} reps, average score {1}": "Повторів: {0}, середня оцінка {1}",
   "Camera angle": "Кут камери",
   "Camera squat check (experimental)": "Перевірка присідання камерою (експериментально)",
   "Clean rep.": "Чистий повтор.",

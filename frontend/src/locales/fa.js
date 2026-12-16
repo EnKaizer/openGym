@@ -6139,6 +6139,12 @@ export default {
   "Every rep: into position, hold {0} s, back to rest. The workout has a guide that counts it.": "هر تکرار: به وضعیت برو، {0} ث نگه دار، به حالت استراحت برگرد. در تمرین، راهنما برایت می‌شمارد.",
   "For rehab and control work: stop in the position on every rep. 0 is off.": "برای توانبخشی و حرکت کنترل‌شده: در هر تکرار در وضعیت بمان. 0 یعنی خاموش.",
   // --- Camera squat check (views/SquatCheck.tsx, experimental) ---
+  "Camera: {0}/100.": "دوربین: {0}/100.",
+  "Count with the camera": "شمارش با دوربین",
+  "Finish set": "پایان ست",
+  "Reps and a score for each one": "تکرارها و نمره هر کدام",
+  "Save to set": "ذخیره در ست",
+  "{0} reps, average score {1}": "{0} تکرار، میانگین نمره {1}",
   "Camera angle": "زاویه دوربین",
   "Camera squat check (experimental)": "بررسی اسکات با دوربین (آزمایشی)",
   "Clean rep.": "تکرار تمیز.",

@@ -1,7 +1,7 @@
 // The squat check: the live camera, the skeleton MediaPipe reads over it, the reps counted and a
 // score out of 100 for each, with the one thing to fix said out loud (docs/dev/CAMERA_SQUAT.md).
-// A prototype behind the experimental camreps module, reached from Stats; it does not log
-// anything to the workout yet.
+// Behind the experimental camreps module: on its own from Stats, and from a squat's menu in the
+// workout (SquatCamera with onSave), where Finish hands the count and the score to that set.
 //
 // The camera and pose loop come from the pose lab of jpodlasnisky/openGym (branch
 // feat/camera-reps, views/PoseLab.tsx), the squat rules from iamtechnoana/openGym (branch kisisel),
@@ -17,7 +17,7 @@ import IconJs from '../components/Icon.jsx'
 import { containRect, drawPose } from '../lib/pose/draw.ts'
 import type { PoseSource } from '../lib/pose/types.ts'
 import { createSquatSession, type SessionFrame, type ViewChoice } from '../lib/squat/session.ts'
-import type { CheckId, RepResult } from '../lib/squat/form.ts'
+import { summarize, CHECK_ORDER, type CheckId, type RepResult } from '../lib/squat/form.ts'
 import type { View } from '../lib/squat/geometry.ts'
 import './SquatCheck.css'
 
@@ -53,8 +53,32 @@ const cameraError = (e: unknown): Status => {
   return name === 'NotAllowedError' || name === 'SecurityError' ? 'denied' : 'unavailable'
 }
 
+/** What a finished camera set hands to the workout. */
+export interface CameraSet { reps: number; average: number; tip: string | null }
+
+/** The fault most reps missed, as the tip to keep; null when no rep missed anything. */
+export function setTip(results: readonly RepResult[]): string | null {
+  const f = summarize(results).faults
+  let best: CheckId | null = null
+  for (const id of CHECK_ORDER) if (f[id] > 0 && (best == null || f[id] > f[best])) best = id
+  return best ? TIPS[best]() : null
+}
+
 export default function SquatCheck() {
+  return <SquatCamera />
+}
+
+interface Props {
+  /** In a workout: Save hands the set over. Without it the screen is the standalone check. */
+  onSave?: (r: CameraSet) => void
+  onCancel?: () => void
+}
+
+export function SquatCamera({ onSave, onCancel }: Props) {
   const nav = useNavigate()
+  const inWorkout = !!onSave
+  const leave = () => (onCancel ? onCancel() : nav('/stats'))
+  const [finished, setFinished] = useState(false)
   const S = useStore(s => s.S)
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
@@ -78,17 +102,19 @@ export default function SquatCheck() {
     document.addEventListener('visibilitychange', on)
     return () => document.removeEventListener('visibilitychange', on)
   }, [])
+  // In a workout, the app going to the background ends the set and keeps its count.
+  useEffect(() => { if (hidden && inWorkout) setFinished(true) }, [hidden, inWorkout])
 
   // The camera and the pose reader, started again on a camera flip, a new set, a change of view or
   // a return to the page. A new session each time: the count starts over.
   useEffect(() => {
-    if (hidden) return undefined
+    if (hidden || finished) return undefined
     let stream: MediaStream | null = null
     let source: PoseSource | null = null
     let done = false
     let lastUi = -Infinity
     const session = createSquatSession({ view: viewChoice })
-    setResults([])
+    if (!inWorkout) setResults([])
     setLive({ count: 0, phase: 'setup', view: viewChoice === 'auto' ? 'side' : viewChoice, guessing: viewChoice === 'auto' })
     setStatus('starting')
     ;(async () => {
@@ -156,7 +182,7 @@ export default function SquatCheck() {
       const v = videoRef.current
       if (v) v.srcObject = null
     }
-  }, [facing, viewChoice, hidden, setNo])
+  }, [facing, viewChoice, hidden, setNo, finished])
 
   const failed = status === 'denied' || status === 'unavailable' || status === 'failed'
   const mirror = facing === 'user' ? ' mirror' : ''
@@ -166,16 +192,21 @@ export default function SquatCheck() {
     ? t('Stand still, whole body in the picture, to start.')
     : live.phase === 'lost' ? t('Step back into the picture.') : viewHint(live.view)
 
-  return <div className="sq">
+  const save = () => {
+    if (!onSave || !results.length) return
+    onSave({ reps: results.length, average: average ?? 0, tip: setTip(results) })
+  }
+
+  return <div className={'sq' + (inWorkout ? ' sq-viewer' : '')}>
     <div className="hdr">
-      <button className="iconbtn" data-back="/stats" onClick={() => nav('/stats')} aria-label={t('Back')}><Icon name="chevronLeft" /></button>
+      <button className="iconbtn" data-back={inWorkout ? undefined : '/stats'} onClick={leave} aria-label={t('Back')}><Icon name="chevronLeft" /></button>
       <div style={{ flex: 1, marginInlineStart: 12 }}><h1>{t('Squat check')}</h1>
         <div className="sub">{t('Film your squats: each rep is counted and gets a score.')}</div></div>
-      {!failed && <button type="button" className="iconbtn" aria-label={t('Switch camera')}
+      {!failed && !finished && <button type="button" className="iconbtn" aria-label={t('Switch camera')}
         onClick={() => setFacing(f => (f === 'user' ? 'environment' : 'user'))}><Icon name="repeat" /></button>}
     </div>
 
-    <div className="sq-stage" data-swipe-ignore>
+    {!finished && <div className="sq-stage" data-swipe-ignore>
       {failed
         ? <div className="sq-msg" role="alert">
             <Icon name="camera" />
@@ -191,15 +222,22 @@ export default function SquatCheck() {
             {status !== 'live' && <div className="sq-wait" aria-live="polite">
               {status === 'loading' ? t('Loading the pose model…') : t('Waking up the camera…')}</div>}
             {status === 'live' && <>
-              <div className="sq-count" aria-live="polite"><b>{live.count}</b><span>{t('Reps')}</span></div>
+              <div className="sq-count" aria-live="polite"><b>{results.length}</b><span>{t('Reps')}</span></div>
               {last && <div className={'sq-score ' + scoreClass(last.score)} aria-live="polite">
                 <b>{last.score}</b><span>{tipOf(last)}</span></div>}
               <div className="sq-prompt">{prompt}</div>
             </>}
           </>}
-    </div>
+    </div>}
 
-    {!failed && <div className="sq-controls">
+    {finished && <div className="sq-done">
+      <div className="sq-done-head">{t('{0} reps, average score {1}', results.length, average ?? 0)}</div>
+      {setTip(results) && <div className="small dim">{setTip(results)}</div>}
+      <button type="button" className="btn primary" disabled={!results.length} onClick={save}><span>{t('Save to set')}</span></button>
+      <button type="button" className="btn tinted" onClick={leave}><span>{t('Discard')}</span></button>
+    </div>}
+
+    {!failed && !finished && <div className="sq-controls">
       <div className="sq-row" role="group" aria-label={t('Camera angle')}>
         {(['auto', 'side', 'front'] as const).map(v => <button key={v} type="button" className={'sq-chip' + (viewChoice === v ? ' on' : '')}
           aria-pressed={viewChoice === v} onClick={() => setViewChoice(v)}>
@@ -207,17 +245,19 @@ export default function SquatCheck() {
         <button type="button" className={'sq-chip' + (voice ? ' on' : '')} aria-pressed={voice} onClick={() => setVoice(x => !x)}>
           <Icon name="speaker" /> {t('Voice')}</button>
       </div>
-      <button type="button" className="btn tinted" disabled={status !== 'live'} onClick={() => setSetNo(n => n + 1)}><span>{t('New set')}</span></button>
+      {inWorkout
+        ? <button type="button" className="btn primary" onClick={() => setFinished(true)}><span>{t('Finish set')}</span></button>
+        : <button type="button" className="btn tinted" disabled={status !== 'live'} onClick={() => setSetNo(n => n + 1)}><span>{t('New set')}</span></button>}
     </div>}
     {failed && <div className="sq-controls">
-      <button type="button" className="btn tinted" onClick={() => nav('/stats')}><span>{t('Back')}</span></button>
+      <button type="button" className="btn tinted" onClick={leave}><span>{t('Back')}</span></button>
     </div>}
 
     {results.length > 0 && <div className="sq-reps">
       <div className="sq-sum">{t('Average')} <b>{average}</b> · {t('Reps')} <b>{results.length}</b></div>
       <ol>
-        {[...results].reverse().map(r => <li key={r.n} className="sq-rep">
-          <span className="sq-n">{r.n}</span>
+        {results.map((r, i) => ({ r, n: i + 1 })).reverse().map(({ r, n }) => <li key={n} className="sq-rep">
+          <span className="sq-n">{n}</span>
           <span className={'sq-pts ' + scoreClass(r.score)}>{r.score}</span>
           <span className="sq-tip">{tipOf(r)}
             <span className="sq-checks small dim">{r.checks.map(c => `${CHECK_LABEL[c.id]()} ${Math.round(c.grade * 100)}`).join(' · ')}</span>

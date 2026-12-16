@@ -2,8 +2,14 @@
 
 The phone's camera watches a set of squats, counts the reps and gives each one a score out of
 100, with the one thing to fix shown and said out loud. Experimental: behind the `camreps` module
-(Settings → Modules, off by default and outside "Everything"), reached from Stats → Squat check.
-It does not log anything to the workout yet; fitting it into the workout flow is the next step.
+(Settings → Modules, off by default and outside "Everything"). Two ways in:
+
+- **In a workout**: a squat's ⋯ menu → Count with the camera (only on two-legged squats set up for
+  plain reps, `lib/squat/eligible.ts`). Finish set shows the count and the average score; Save to
+  set writes the reps into the first working set not done yet (adding one when all are done),
+  puts "Camera: 82/100. Keep your chest up." in front of that set's note, and ticks it, so the
+  rest timer, progression, History, the CSV and the Coach all see it like a hand-logged set.
+- **On its own**: Stats → Squat check, to practise without logging anything.
 
 ## How it works
 
@@ -14,6 +20,7 @@ camera ─► MediaPipe Pose Landmarker (33 points, in the page, WASM)        li
         ─► score per rep, worst fault                                    lib/squat/form.ts
         ─► session: view guess, events, red joints                       lib/squat/session.ts
         ─► screen + voice                                                views/SquatCheck.tsx
+        ─► the workout's set: reps, note, ticked                         lib/squat/log-set.ts, views/Workout.jsx
 ```
 
 Nothing leaves the device. The WASM runtime and the pose models are served by the app itself
@@ -58,5 +65,5 @@ MediaPipe (`@mediapipe/tasks-vision` and the Pose Landmarker models) is Apache-2
 ## Next
 
 - Record real sets (side and front, a few people, phones) and tune the thresholds on them.
-- Fit it into the workout: offer the camera on squat rows, write the counted reps and the score.
+- Show the score next to the set as its own field, not only in the note, and chart it over time.
 - More exercises on the same pipeline (push-up, lunge, deadlift hinge).
