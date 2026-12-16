@@ -1,6 +1,7 @@
 // One frame's body, read for the movement checks (docs/dev/CAMERA_MOVEMENT.md). Pure.
 //
-// All 33 MediaPipe points come in; a frame with fewer than 32 is no body (MIN_POSE_POINTS). Joint
+// All 33 MediaPipe points come in (a result with fewer is no body, MIN_POSE_POINTS); a reading needs
+// only the joints it uses seen (keypoints.ts). Joint
 // angles are measured in 3D on MediaPipe's world points when the reader gives them, so a knee or
 // an elbow reads the same from the side, from the front or anywhere between; without them (tests,
 // an older reader) they are measured in the picture. Leans, heights and lines (is the torso
@@ -144,11 +145,12 @@ export function avg(...xs: (number | null | undefined)[]): number | null {
   return ok.length ? ok.reduce((a, b) => a + b, 0) / ok.length : null
 }
 
-/** A per-side reading for this frame: the side asked for; from the side the near side; from the
- *  front both sides averaged. */
+/** A per-side reading for this frame: the side asked for; from the side the near side, or the far
+ *  one when the near side misses a point it needs; from the front both sides averaged, or the one
+ *  side that is seen. */
 export function sided(b: Body, s: Side | undefined, f: (s: Side) => number | null): number | null {
   if (s) return f(s)
-  if (b.view === 'side') return f(b.near)
+  if (b.view === 'side') return f(b.near) ?? f(b.near === 'L' ? 'R' : 'L')
   return avg(f('L'), f('R'))
 }
 

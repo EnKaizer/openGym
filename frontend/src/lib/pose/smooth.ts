@@ -8,6 +8,12 @@
 import type { Landmark, PoseFrame } from './types.ts'
 
 export const SMOOTH_DEFAULTS = Object.freeze({ minCutoff: 1.2, beta: 0.4, dCutoff: 1.0 })
+/** How fast a point's visibility may fall, per second. MediaPipe's visibility flickers: a knee or
+ *  an ankle seen well dips under the trust mark for a frame or two and comes straight back, and
+ *  each dip used to drop the joint (and stop a set from starting). Rising is instant, falling is
+ *  held to this rate, so a dip shorter than about a quarter of a second is bridged while a point
+ *  that really leaves the picture still fades out within half a second. */
+export const VIS_FALL_PER_S = 1.5
 export type SmoothOptions = Partial<typeof SMOOTH_DEFAULTS>
 
 const alpha = (cutoff: number, dt: number) => {
@@ -33,24 +39,39 @@ export function oneEuro(options: SmoothOptions = {}) {
   }
 }
 
-/** A filter per coordinate of every point. Visibility passes through as it is. A frame with
+/** A point's visibility over time: up at once, down no faster than VIS_FALL_PER_S. */
+export function visHold() {
+  let v: number | null = null
+  let lastT: number | null = null
+  return (value: number, tMs: number): number => {
+    if (v == null || lastT == null || !(tMs > lastT)) { v = value; lastT = tMs; return value }
+    const floor = v - VIS_FALL_PER_S * (tMs - lastT) / 1000
+    lastT = tMs
+    v = Math.max(value, floor)
+    return v
+  }
+}
+
+/** A filter per coordinate of every point, and a slow fall on its visibility (visHold). A frame with
  *  nobody in it, or a gap over `resetMs`, starts the filters over so a new body never slides in. */
 export function createPoseSmoother(options: SmoothOptions & { resetMs?: number } = {}) {
   const resetMs = options.resetMs ?? 500
   let lmF: ((v: number, t: number) => number)[] = []
   let wF: ((v: number, t: number) => number)[] = []
+  let vF: ((v: number, t: number) => number)[] = []
   let lastT = -Infinity
   const make = (n: number) => Array.from({ length: n * 3 }, () => oneEuro(options))
-  const run = (pts: Landmark[], fs: ((v: number, t: number) => number)[], t: number): Landmark[] =>
-    pts.map((p, i) => ({ x: fs[i * 3]!(p.x, t), y: fs[i * 3 + 1]!(p.y, t), z: fs[i * 3 + 2]!(p.z, t), v: p.v }))
+  const run = (pts: Landmark[], fs: ((v: number, t: number) => number)[], t: number, vis: number[]): Landmark[] =>
+    pts.map((p, i) => ({ x: fs[i * 3]!(p.x, t), y: fs[i * 3 + 1]!(p.y, t), z: fs[i * 3 + 2]!(p.z, t), v: vis[i] ?? p.v }))
 
   return (f: PoseFrame): PoseFrame => {
-    if (!f.lm) { lmF = []; wF = []; return f }
-    if (f.t - lastT > resetMs || lmF.length !== f.lm.length * 3) { lmF = make(f.lm.length); wF = [] }
+    if (!f.lm) { lmF = []; wF = []; vF = []; return f }
+    if (f.t - lastT > resetMs || lmF.length !== f.lm.length * 3) { lmF = make(f.lm.length); wF = []; vF = f.lm.map(() => visHold()) }
     lastT = f.t
-    const lm = run(f.lm, lmF, f.t)
+    const vis = f.lm.map((p, i) => vF[i]!(p.v, f.t))
+    const lm = run(f.lm, lmF, f.t, vis)
     if (!f.world) return { t: f.t, lm }
     if (wF.length !== f.world.length * 3) wF = make(f.world.length)
-    return { t: f.t, lm, world: run(f.world, wF, f.t) }
+    return { t: f.t, lm, world: run(f.world, wF, f.t, vis) }
   }
 }

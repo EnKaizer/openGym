@@ -18,7 +18,7 @@ import type { CheckDef, Feat, Pattern } from './patterns.ts'
 import type { Landmark } from '../pose/types.ts'
 
 export const ENGINE = Object.freeze({
-  OUT_AT: 0.65, BACK_AT: 0.4, READY_MS: 1500, LOST_MS: 1000, SETTLE_MS: 350, MIN_REP_MS: 500,
+  OUT_AT: 0.65, BACK_AT: 0.4, READY_MS: 1500, LOST_MS: 1000, SETUP_GAP_MS: 500, SETTLE_MS: 350, MIN_REP_MS: 500,
   ALPHA: 0.5, GRACE_MS: 800, MIN_HOLD_MS: 2000, TIP_AFTER_MS: 1500, TIP_EVERY_MS: 5000,
 })
 export type EngineOptions = Partial<typeof ENGINE>
@@ -228,7 +228,8 @@ export function createMovementSession(def: Pattern, { view = 'auto', engine = {}
   function pushReps(b: Body | null, t: number, events: MoveEvent[]): { f: Feat; side: Side | undefined } {
     const pr = b ? progress(b) : null
     if (!b || !pr) {
-      if (phase === 'setup') visibleSince = null
+      // Getting ready, a short gap (a joint missed for a moment) keeps the clock; a longer one restarts it.
+      if (phase === 'setup') { if (lastSeen == null || t - lastSeen > o.SETUP_GAP_MS) visibleSince = null }
       else if (phase !== 'lost' && lastSeen != null && t - lastSeen > o.LOST_MS) {
         if (pending) { finishRep(pending.rep, events); pending = null }
         resume = phase === 'out' ? 'out' : 'rest'
@@ -298,7 +299,7 @@ export function createMovementSession(def: Pattern, { view = 'auto', engine = {}
 
   function pushHold(b: Body | null, t: number, events: MoveEvent[]): Feat {
     if (!b) {
-      if (phase === 'setup') visibleSince = null
+      if (phase === 'setup') { if (lastSeen == null || t - lastSeen > o.SETUP_GAP_MS) visibleSince = null }
       else if (phase === 'hold' && lastSeen != null && t - lastSeen > o.GRACE_MS) { outSince = lastSeen; finishHold(t, events); phase = 'rest' }
       return {}
     }

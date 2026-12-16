@@ -99,7 +99,12 @@ const pointOf = (lm: Landmark[], i: number, aspect: number): P | null => {
 }
 
 function sideMetrics(lm: Landmark[], aspect: number): SquatFrame | null {
-  const side = pickSide(lm)
+  const near = pickSide(lm)
+  // The leg nearer the camera, or the far one when the near leg misses a point.
+  return sideLeg(lm, aspect, near) ?? sideLeg(lm, aspect, near === 'left' ? 'right' : 'left')
+}
+
+function sideLeg(lm: Landmark[], aspect: number, side: Side): SquatFrame | null {
   const at = (k: keyof typeof LEG.left) => pointOf(lm, LEG[side][k], aspect)
   const hip = at('hip'), knee = at('knee'), ankle = at('ankle'), shoulder = at('shoulder'), heel = at('heel')
   if (!hip || !knee || !ankle || hip.v < MIN_VIS || knee.v < MIN_VIS || ankle.v < MIN_VIS) return null
@@ -130,7 +135,22 @@ function frontMetrics(lm: Landmark[], aspect: number, world: Landmark[] | null):
     ankle: pointOf(lm, LEG[s].ankle, aspect), heel: pointOf(lm, LEG[s].heel, aspect),
   }))
   const ok = (p: P | null): p is P => !!p && p.v >= MIN_VIS
-  if (!legs.every(l => ok(l.hip) && ok(l.knee) && ok(l.ankle))) return null
+  const legOk = legs.map(l => ok(l.hip) && ok(l.knee) && ok(l.ankle))
+  if (!legOk[0] && !legOk[1]) return null
+  if (!legOk[0] || !legOk[1]) {
+    // One leg out of sight (cut off by the frame, hidden behind the other): the count goes on with
+    // the leg that is seen, on its 3D knee angle. Knees caving in needs both, so it waits.
+    if (!world || world.length !== lm.length) return null
+    const s: Side = legOk[0] ? 'left' : 'right'
+    const w = (k: keyof typeof LEG.left) => world[LEG[s][k]]!
+    const k1 = angle3(w('hip'), w('knee'), w('ankle'))
+    if (k1 == null) return null
+    const d3 = (a: Landmark, b: Landmark) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)
+    return {
+      view: 'front', side: null, knee: k1, torsoLean: null, hipY: w('hip').y, kneeY: w('knee').y,
+      heelY: null, legLen: d3(w('hip'), w('knee')) + d3(w('knee'), w('ankle')), kneeRatio: null,
+    }
+  }
   const [L, R] = legs as [{ hip: P; knee: P; ankle: P; heel: P | null }, { hip: P; knee: P; ankle: P; heel: P | null }]
   const hipY = (L.hip.y + R.hip.y) / 2, kneeY = (L.knee.y + R.knee.y) / 2, ankleY = (L.ankle.y + R.ankle.y) / 2
   const ankleSpread = Math.abs(L.ankle.x - R.ankle.x)

@@ -13,7 +13,7 @@
 // than minRepMs is noise. The knee signal is smoothed (EMA).
 import type { SquatFrame } from './geometry.ts'
 
-export const COUNTER_DEFAULTS = Object.freeze({ downAt: 110, upAt: 150, minRepMs: 600, readyMs: 2000, lostMs: 1000, alpha: 0.5 })
+export const COUNTER_DEFAULTS = Object.freeze({ downAt: 110, upAt: 150, minRepMs: 600, readyMs: 2000, setupGapMs: 500, lostMs: 1000, alpha: 0.5 })
 export type CounterOptions = Partial<Record<keyof typeof COUNTER_DEFAULTS, number>>
 
 export interface Rep {
@@ -56,7 +56,8 @@ export function createRepCounter(options: CounterOptions = {}) {
   function push(m: SquatFrame | null, t: number): CounterEvent[] {
     const events: CounterEvent[] = []
     if (!m) {
-      if (phase === 'setup') visibleSince = null
+      // Getting ready, a short gap (a joint missed for a moment) keeps the clock; a longer one restarts it.
+      if (phase === 'setup') { if (lastSeen == null || t - lastSeen > o.setupGapMs) visibleSince = null }
       else if (phase !== 'lost' && lastSeen != null && t - lastSeen > o.lostMs) {
         resume = phase
         phase = 'lost'

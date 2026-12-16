@@ -13,7 +13,6 @@ const pt: Record<string, string> = {
   'Ready. Get into position.': 'Pronto. Entre na posição.',
   'Hold still in the starting position, whole body in the picture.': 'Fique parado na posição inicial, com o corpo todo na imagem.',
   'Step back into the picture.': 'Volte para a imagem.',
-  '{0} of 33 body points seen': '{0} de 33 pontos do corpo rastreados',
   'Best filmed from the side.': 'Melhor filmar de lado.',
   'Best filmed from the front.': 'Melhor filmar de frente.',
   'Left {0} · Right {1}': 'Esquerda {0} · Direita {1}',
@@ -283,6 +282,11 @@ const pt: Record<string, string> = {
   'Camera {0}': 'Câmera {0}',
   'Body cut off? Zoom out, pick the wide lens, or step back.': 'Corpo cortado? Diminua o zoom, escolha a lente grande-angular ou se afaste.',
   'Body cut off? Pick the wide lens if there is one, turn the phone sideways, or step back.': 'Corpo cortado? Escolha a lente grande-angular se houver, vire o celular de lado ou se afaste.',
+  'Not seen: {0} · {1} of {2} on the body': 'Falta ver: {0} · {1} de {2} no corpo',
+  'Key points seen ({0} of {1}) · {2} of {3} on the body': 'Pontos-chave visíveis ({0} de {1}) · {2} de {3} no corpo',
+  'To count, it needs to see: {0}.': 'Para contar, precisa ver: {0}.',
+  head: 'cabeça', ear: 'orelha', shoulder: 'ombro', elbow: 'cotovelo', wrist: 'punho',
+  hip: 'quadril', knee: 'joelho', ankle: 'tornozelo', heel: 'calcanhar', foot: 'pé',
 }
 
 export default pt

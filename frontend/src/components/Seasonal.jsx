@@ -29,8 +29,9 @@ const useSeason = () => {
 let firstVisible = null
 
 /** The screen-wide layer (the spider, the witch, the snow). `hidden` on the workout screen, where a
-    theme draws only what its "Also during workouts" switch allows (`workout`), if anything. */
-export function SeasonalLayer({ hidden = false }) {
+    theme draws only what its "Also during workouts" switch allows (`workout`), if anything. `off`
+    draws nothing at all (the camera form check, where any flake would sit over the video). */
+export function SeasonalLayer({ hidden = false, off = false }) {
   const id = useSeason()
   const inWorkout = useStore(s => seasonInWorkout(s.S))
   if (id && firstVisible === null) firstVisible = !hidden
@@ -41,7 +42,7 @@ export function SeasonalLayer({ hidden = false }) {
     if (id) de.dataset.season = id
     else delete de.dataset.season
   }, [id])
-  if (!id || !LOADERS[id]) return null
+  if (!id || !LOADERS[id] || off) return null
   const { Layer } = modOf(id)
   return <Suspense fallback={null}><Layer hidden={hidden} fresh={firstVisible} workout={hidden && inWorkout} /></Suspense>
 }

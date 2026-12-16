@@ -17,10 +17,12 @@ import { speak, voiceOpts } from '../lib/speech.js'
 import { useStore } from '../store/useStore.js'
 import IconJs from '../components/Icon.jsx'
 import { containRect, drawPose } from '../lib/pose/draw.ts'
-import { MIN_POSE_POINTS, pointsSeen } from '../lib/pose/landmarks.ts'
+import { POSE_POINTS, pointsSeen } from '../lib/pose/landmarks.ts'
+import { MIN_VIS } from '../lib/movement/body.ts'
+import { KEY_NAME, keyPoints, keyPointsSeen, type KeyPoint } from '../lib/movement/keypoints.ts'
 import { createPoseSmoother } from '../lib/pose/smooth.ts'
 import type { PoseModel, PoseSource } from '../lib/pose/types.ts'
-import { createCameraSession, kindInfo } from '../lib/movement/camera.ts'
+import { createCameraSession, kindInfo, type CameraSession } from '../lib/movement/camera.ts'
 import { mainTip, summarizeMoves, type MoveFrame, type MoveResult, type ViewChoice } from '../lib/movement/session.ts'
 import { PATTERN_IDS } from '../lib/movement/patterns.ts'
 import type { CameraKind } from '../lib/movement/classify.ts'
@@ -128,6 +130,8 @@ export function MovementCamera({ kind, oneSide = false, title, onSave, onCancel,
   const nav = useNavigate()
   const inWorkout = !!onSave
   const info = useMemo(() => kindInfo(kind), [kind])
+  // The fewest points this movement needs seen to count (lib/movement/keypoints.ts); the most is all 33.
+  const keys = useMemo(() => keyPoints(kind, info.views[0]!), [kind, info])
   const hold = info.kind === 'hold'
   const leave = () => (onCancel ? onCancel() : onPickAnother ? onPickAnother() : nav('/home'))
   const [finished, setFinished] = useState(false)
@@ -142,7 +146,7 @@ export function MovementCamera({ kind, oneSide = false, title, onSave, onCancel,
   const [setNo, setSetNo] = useState(0)
   const [hidden, setHidden] = useState(() => typeof document !== 'undefined' && document.visibilityState === 'hidden')
   const [status, setStatus] = useState<Status>('starting')
-  const [live, setLive] = useState<Pick<MoveFrame, 'count' | 'phase' | 'view' | 'guessing' | 'holdMs'> & { seen: number }>({ count: 0, phase: 'setup', view: info.views[0]!, guessing: true, holdMs: 0, seen: 0 })
+  const [live, setLive] = useState<Pick<MoveFrame, 'count' | 'phase' | 'view' | 'guessing' | 'holdMs'> & { seen: number; missing: KeyPoint[] | null }>({ count: 0, phase: 'setup', view: info.views[0]!, guessing: true, holdMs: 0, seen: 0, missing: null })
   const [results, setResults] = useState<MoveResult[]>([])
   const finishRef = useRef<(() => void) | null>(null)
   /** A video already filmed, read in place of the live camera (standalone only). */
@@ -157,6 +161,7 @@ export function MovementCamera({ kind, oneSide = false, title, onSave, onCancel,
   const [zoom, setZoom] = useState<number | null>(null)
   const trackRef = useRef<MediaStreamTrack | null>(null)
   const zoomWant = useRef<number | null>(null)
+  const sessionRef = useRef<{ key: string; s: CameraSession } | null>(null)
 
   const say = useRef<(text: string) => void>(() => {})
   say.current = text => { if (voice) void speak(text, { ...voiceOpts(S), queue: false }) }
@@ -180,15 +185,21 @@ export function MovementCamera({ kind, oneSide = false, title, onSave, onCancel,
     let done = false
     let lastUi = -Infinity
     let lastT = 0
-    const session = createCameraSession(kind, { view: viewChoice, oneSide })
+    // A slow phone dropping to the lighter model restarts the camera, not the set: the same session
+    // carries on, so the reps already counted stay. A video is read again from its start, so it
+    // starts a new session.
+    const key = [kind, viewChoice, oneSide, setNo, facing, deviceId].join('|')
+    const keep = !clip && sessionRef.current?.key === key
+    const session = keep ? sessionRef.current!.s : createCameraSession(kind, { view: viewChoice, oneSide })
+    sessionRef.current = { key, s: session }
     const smooth = createPoseSmoother()
     const infer: number[] = []
     const take = (evs: ReturnType<typeof session.finish>) => {
       for (const ev of evs) if (ev.type === 'rep') { const r = ev.result; setResults(rs => [...rs, r]) }
     }
     finishRef.current = () => take(session.finish(lastT))
-    if (!inWorkout) setResults([])
-    setLive({ count: 0, phase: 'setup', view: viewChoice === 'auto' ? info.views[0]! : viewChoice, guessing: viewChoice === 'auto', holdMs: 0, seen: 0 })
+    if (!keep && !inWorkout) setResults([])
+    if (!keep) setLive({ count: 0, phase: 'setup', view: viewChoice === 'auto' ? info.views[0]! : viewChoice, guessing: viewChoice === 'auto', holdMs: 0, seen: 0, missing: null })
     setStatus('starting')
     let url: string | null = null
     ;(async () => {
@@ -273,7 +284,7 @@ export function MovementCamera({ kind, oneSide = false, title, onSave, onCancel,
         // The numbers on screen a few times a second, not at the camera's rate; a rep at once.
         if (out.events.length || f.t - lastUi >= 200) {
           lastUi = f.t
-          setLive({ count: out.count, phase: out.phase, view: out.view, guessing: out.guessing, holdMs: out.holdMs, seen: pointsSeen(f.lm) })
+          setLive({ count: out.count, phase: out.phase, view: out.view, guessing: out.guessing, holdMs: out.holdMs, seen: pointsSeen(f.lm, MIN_VIS), missing: keyPointsSeen(f.lm, keys).missing })
         }
       })
       try { await s.start(v) } catch { giveUp(); return }
@@ -381,7 +392,10 @@ export function MovementCamera({ kind, oneSide = false, title, onSave, onCancel,
               </div>
               {last && <div className={'sq-score ' + scoreClass(last.score)} aria-live="polite">
                 <b>{last.score}</b><span>{tipOf(last, hold)}</span></div>}
-              <div className={'sq-pts-seen' + (live.seen < MIN_POSE_POINTS ? ' low' : '')}>{camT('{0} of 33 body points seen', live.seen)}</div>
+              <div className={'sq-pts-seen' + (live.missing?.length ? ' low' : ' ok')}>
+                {live.missing?.length
+                  ? camT('Not seen: {0} · {1} of {2} on the body', live.missing.map(k => camT(KEY_NAME[k])).join(', '), live.seen, POSE_POINTS)
+                  : camT('Key points seen ({0} of {1}) · {2} of {3} on the body', keys.length, keys.length, live.seen, POSE_POINTS)}</div>
               <div className="sq-prompt">{prompt}</div>
             </>}
           </>}
@@ -417,7 +431,7 @@ export function MovementCamera({ kind, oneSide = false, title, onSave, onCancel,
     </div>}
 
     {!failed && !finished && <div className="sq-controls">
-      <div className="sq-setup small dim">{camT(info.setup)} {bestView}</div>
+      <div className="sq-setup small dim">{camT(info.setup)} {bestView} {camT('To count, it needs to see: {0}.', keys.map(k => camT(KEY_NAME[k])).join(', '))}</div>
       {!clip && status === 'live' && <div className="sq-fit">
         {zoomCaps && zoom != null && <label className="sq-zoom">
           <span>{camT('Zoom')} <b>{zoom.toFixed(1)}×</b></span>

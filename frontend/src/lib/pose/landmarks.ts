@@ -2,12 +2,13 @@
 // MediaPipe's 33 body points by name, the lines drawn between them, and the reading of a Pose
 // Landmarker result into a PoseFrame. Pure.
 //
-// The project's rule (docs/dev/CAMERA_MOVEMENT.md): the skeleton is always the full body model,
-// never fewer than 32 points. MediaPipe gives 33, and all 33 are read, drawn and checked; a pose
-// with fewer is not taken as a body at all.
+// The skeleton is always the full body model (docs/dev/CAMERA_MOVEMENT.md, "Fewest and most
+// points"): MediaPipe gives 33, the most, and all 33 are read and drawn. A result with fewer is not
+// a whole body model and is not taken. How many of them must be *seen* is per movement
+// (lib/movement/keypoints.ts).
 import type { Landmark, PoseFrame } from './types.ts'
 
-/** How many points MediaPipe's pose model gives, and the fewest a skeleton may ever have here. */
+/** How many points MediaPipe's pose model gives, and the fewest a pose result must carry to be read. */
 export const POSE_POINTS = 33
 export const MIN_POSE_POINTS = 32
 
