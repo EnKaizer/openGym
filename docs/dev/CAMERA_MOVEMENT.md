@@ -111,6 +111,11 @@ What changed (December 2026):
   crease), the mark moved to what good form measured: curl squeeze and elbow drift, push-up depth,
   lockout and head line, overhead press lockout, row head line, triceps extension, squat depth,
   the lowering pace (400 ms). Push-up body line and head only count from the side.
+- **Sets with no rep counted.** MediaPipe reads the far end of a push-up, a row and a curl short
+  of the real angle, so some whole sets never crossed the counting mark. The marks now sit where
+  9 in 10 filmed sets count (push-up and row 110°, curl 80°); how deep each rep went is still
+  judged by its own check. Sets with no rep, side on: push-up 9 to 6, row 6 to 4, curl 4 to 3,
+  most of those left being bad sets of half reps.
 - **Overhead triceps extension**: the elbow behind the head is half hidden, so upper arm drift is
   loose and weighs less.
 
