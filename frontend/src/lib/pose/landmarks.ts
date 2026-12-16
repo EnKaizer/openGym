@@ -1,21 +1,42 @@
 // From jpodlasnisky/openGym, branch feat/camera-reps (AGPL-3.0-or-later), kept with its author's credit.
 // MediaPipe's 33 body points by name, the lines drawn between them, and the reading of a Pose
 // Landmarker result into a PoseFrame. Pure.
+//
+// The project's rule (docs/dev/CAMERA_MOVEMENT.md): the skeleton is always the full body model,
+// never fewer than 32 points. MediaPipe gives 33, and all 33 are read, drawn and checked; a pose
+// with fewer is not taken as a body at all.
 import type { Landmark, PoseFrame } from './types.ts'
+
+/** How many points MediaPipe's pose model gives, and the fewest a skeleton may ever have here. */
+export const POSE_POINTS = 33
+export const MIN_POSE_POINTS = 32
 
 export const LM = {
   NOSE: 0,
+  L_EYE_IN: 1, L_EYE: 2, L_EYE_OUT: 3, R_EYE_IN: 4, R_EYE: 5, R_EYE_OUT: 6,
+  L_EAR: 7, R_EAR: 8, MOUTH_L: 9, MOUTH_R: 10,
   L_SHOULDER: 11, R_SHOULDER: 12, L_ELBOW: 13, R_ELBOW: 14, L_WRIST: 15, R_WRIST: 16,
+  L_PINKY: 17, R_PINKY: 18, L_INDEX: 19, R_INDEX: 20, L_THUMB: 21, R_THUMB: 22,
   L_HIP: 23, R_HIP: 24, L_KNEE: 25, R_KNEE: 26, L_ANKLE: 27, R_ANKLE: 28,
   L_HEEL: 29, R_HEEL: 30, L_FOOT: 31, R_FOOT: 32,
 } as const
 
-/** The body's lines: torso, arms, legs and feet. No face and no fingers, which only add noise here. */
+/** The whole body's lines over all 33 points: face, torso, arms, hands, legs and feet (MediaPipe's
+ *  own pose connections). Every point is on at least one line. */
 export const SKELETON: ReadonlyArray<readonly [number, number]> = [
+  // face
+  [LM.NOSE, LM.L_EYE_IN], [LM.L_EYE_IN, LM.L_EYE], [LM.L_EYE, LM.L_EYE_OUT], [LM.L_EYE_OUT, LM.L_EAR],
+  [LM.NOSE, LM.R_EYE_IN], [LM.R_EYE_IN, LM.R_EYE], [LM.R_EYE, LM.R_EYE_OUT], [LM.R_EYE_OUT, LM.R_EAR],
+  [LM.MOUTH_L, LM.MOUTH_R],
+  // torso
   [LM.L_SHOULDER, LM.R_SHOULDER], [LM.L_HIP, LM.R_HIP],
   [LM.L_SHOULDER, LM.L_HIP], [LM.R_SHOULDER, LM.R_HIP],
+  // arms and hands
   [LM.L_SHOULDER, LM.L_ELBOW], [LM.L_ELBOW, LM.L_WRIST],
+  [LM.L_WRIST, LM.L_PINKY], [LM.L_WRIST, LM.L_INDEX], [LM.L_WRIST, LM.L_THUMB], [LM.L_PINKY, LM.L_INDEX],
   [LM.R_SHOULDER, LM.R_ELBOW], [LM.R_ELBOW, LM.R_WRIST],
+  [LM.R_WRIST, LM.R_PINKY], [LM.R_WRIST, LM.R_INDEX], [LM.R_WRIST, LM.R_THUMB], [LM.R_PINKY, LM.R_INDEX],
+  // legs and feet
   [LM.L_HIP, LM.L_KNEE], [LM.L_KNEE, LM.L_ANKLE],
   [LM.R_HIP, LM.R_KNEE], [LM.R_KNEE, LM.R_ANKLE],
   [LM.L_ANKLE, LM.L_HEEL], [LM.L_HEEL, LM.L_FOOT], [LM.L_ANKLE, LM.L_FOOT],
@@ -24,10 +45,27 @@ export const SKELETON: ReadonlyArray<readonly [number, number]> = [
 
 interface RawPoint { x: number; y: number; z: number; visibility?: number }
 
-/** The first pose of a Pose Landmarker result as a PoseFrame at time t (ms). */
-export function toPoseFrame(result: { landmarks?: RawPoint[][] }, t: number): PoseFrame {
-  const pose = result.landmarks?.[0]
-  if (!pose || !pose.length) return { t, lm: null }
-  const lm: Landmark[] = pose.map(p => ({ x: p.x, y: p.y, z: p.z, v: p.visibility ?? 0 }))
+const toPoints = (pose: RawPoint[] | undefined): Landmark[] | null => (pose && pose.length >= MIN_POSE_POINTS
+  ? pose.map(p => ({ x: p.x, y: p.y, z: p.z, v: p.visibility ?? 0 }))
+  : null)
+
+/** The first pose of a Pose Landmarker result as a PoseFrame at time t (ms). A pose of fewer than
+ *  32 points is no body (MIN_POSE_POINTS). The world points carry the picture's visibility. */
+export function toPoseFrame(result: { landmarks?: RawPoint[][]; worldLandmarks?: RawPoint[][] }, t: number): PoseFrame {
+  const lm = toPoints(result.landmarks?.[0])
+  if (!lm) return { t, lm: null }
+  const world = toPoints(result.worldLandmarks?.[0])
+  if (world && world.length === lm.length) {
+    world.forEach((p, i) => { p.v = lm[i]!.v })
+    return { t, lm, world }
+  }
   return { t, lm }
+}
+
+/** How many of the body's points are seen at visibility `minV` or better: shown as "33/33". */
+export function pointsSeen(lm: Landmark[] | null | undefined, minV = 0.5): number {
+  if (!Array.isArray(lm)) return 0
+  let n = 0
+  for (const p of lm) if (p && p.v >= minV) n++
+  return n
 }

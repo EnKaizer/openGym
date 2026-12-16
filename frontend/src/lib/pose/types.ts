@@ -6,8 +6,11 @@
 /** One body point. x and y are 0..1 of the video frame, z is MediaPipe's depth, v its visibility 0..1. */
 export interface Landmark { x: number; y: number; z: number; v: number }
 
-/** The body in one video frame. t is the video clock in ms; lm is null when nobody is in the frame. */
-export interface PoseFrame { t: number; lm: Landmark[] | null }
+/** The body in one video frame. t is the video clock in ms; lm is null when nobody is in the frame.
+ *  `world` is the same 33 points in metres around the hips (MediaPipe's world landmarks), when the
+ *  reader gives them: joint angles read off these are true 3D angles, the same whichever way the
+ *  camera looks, where angles in the picture shrink as a limb points at the lens. */
+export interface PoseFrame { t: number; lm: Landmark[] | null; world?: Landmark[] | null }
 
 export type PoseModel = 'lite' | 'full'
 export type PoseDelegate = 'GPU' | 'CPU'

@@ -5,7 +5,7 @@ const h = vi.hoisted(() => {
   const state = {
     options: [] as any[],
     failGpu: false,
-    landmarker: { close: vi.fn(), detectForVideo: vi.fn((_v: unknown, _t: number) => ({ landmarks: [[{ x: .5, y: .5, z: 0, visibility: 1 }]] })) },
+    landmarker: { close: vi.fn(), detectForVideo: vi.fn((_v: unknown, _t: number) => ({ landmarks: [Array.from({ length: 33 }, () => ({ x: .5, y: .5, z: 0, visibility: 1 }))] })) },
   }
   return state
 })
@@ -55,7 +55,7 @@ describe('MediaPipe pose source', () => {
     await s.start(v.video)
     v.frame(100); v.frame(133)
     expect(got).toHaveLength(2)
-    expect(got[0]![0]).toBe(1)
+    expect(got[0]![0]).toBe(33)
     expect(got[0]![1]).toBeGreaterThanOrEqual(0)
     expect(landmarker.detectForVideo).toHaveBeenCalledTimes(2)
   })

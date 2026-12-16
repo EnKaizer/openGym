@@ -10,6 +10,7 @@ import { fmtNum, fmtDate, fmtVol, fmtDur, todayISO, isoOf, weekKey, weekStartOf,
 import { entryTimes, exerciseTimeRows } from '../lib/exercise-time.js'
 import { speedUnitOf, speedLabel, toSpeed } from '../lib/speed.js'
 import { t, tn, exerciseNameFor, exerciseNameClass, getLang } from '../lib/i18n.js'
+import { camT } from '../lib/movement/copy.ts'
 import { Arranged, CustomizeLink } from '../components/PageLayout.jsx'
 import { arrange, groupHidden, linkShown, sortSections } from '../lib/page-layout.js'
 import { nameIn } from '../lib/a11y-name.js'
@@ -942,7 +943,8 @@ export default function Stats() {
     // Also before the first workout wherever a photo can be filed under a day: else the gallery,
     // and its camera, could not be reached to add the very first one.
     keep('photos') && bodyOn && (workouts.length > 0 || dayPhotosOf(S).length > 0 || serverTakesDayPhotos(photoUser, photoConfig)) && <Row key="p" title={t('Progress photos')} accessory="chevron" className="stats-link" onClick={() => nav('/progress-photos')} />,
-    on('camreps') && <Row key="squat" title={t('Squat check')} subtitle={t('Film your squats: each rep is counted and gets a score.')} accessory="chevron" className="stats-link" onClick={() => nav('/squat-check')} />,
+    // The camera form check (views/MovementCheck.tsx): any movement the camera judges, to practise.
+    on('camreps') && <Row key="squat" title={camT('Camera check')} subtitle={camT('Pick a movement, film it, and get each rep scored.')} accessory="chevron" className="stats-link" onClick={() => nav('/camera-check')} />,
     keep('balance') && workouts.length > 0 && <Row key="b" title={t('Structural balance')} subtitle={t('See which lift is holding back the rest.')} accessory="chevron" className="stats-link" onClick={() => nav('/structural-balance')} />,
     // Every note in one feed (views/Journal.jsx): workouts, sets, exercises, check-ins, days off.
     keep('journal') && <Row key="j" title={t('Journal')} subtitle={t('Every note you wrote, in one place.')} accessory="chevron" className="stats-link" onClick={() => nav('/journal')} />,

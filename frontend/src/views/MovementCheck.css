@@ -1,4 +1,4 @@
-/* The squat check (views/SquatCheck.tsx): the camera's frame shown whole, the skeleton canvas
+/* The camera form check (views/MovementCheck.tsx): the camera's frame shown whole, the skeleton canvas
    laid over it, the count and the last rep's score on top, the reps listed under it. */
 .sq{display:grid;gap:12px}
 .sq-stage{position:relative;aspect-ratio:3/4;max-height:70vh;width:100%;overflow:hidden;border-radius:var(--r-card);background:#000}
@@ -36,3 +36,8 @@
 .sq-viewer{align-content:start;position:fixed;inset:0;z-index:50;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 16px);background:var(--bg)}
 .sq-done{display:grid;gap:10px;padding:16px;border-radius:var(--r-card);background:var(--surface-2)}
 .sq-done-head{font-size:var(--fs-title3);font-weight:600}
+.sq-pts-seen{position:absolute;inset-inline-start:8px;bottom:52px;padding:4px 8px;border-radius:8px;background:rgba(0,0,0,.6);color:#fff;font-size:var(--fs-caption);font-variant-numeric:tabular-nums}
+.sq-pts-seen.low{color:var(--yellow)}
+.sq-kinds{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.sq-kinds .sq-chip{flex:none}
+.sq-setup{font-size:var(--fs-footnote)}
