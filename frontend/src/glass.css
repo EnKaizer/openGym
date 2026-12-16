@@ -29,7 +29,10 @@
   --glass-sheet: rgba(22,23,26,.80);
   --glass-shadow: 0 18px 40px -12px rgba(0,0,0,.55);
   --glow-a: color-mix(in srgb, var(--acc) 22%, transparent);
-  --glow-b: rgba(61,123,255,.20);
+  --glow-b: rgba(34,211,238,.16);
+  /* the identity's third colour: electric cyan beside the orange, for what is live right now */
+  --live: #22d3ee;
+  --on-live: #0c0e12;
   --r-card: 24px;
   --r-xl: 32px;
 }
@@ -43,7 +46,9 @@
   --glass-sheet: rgba(246,246,250,.86);
   --glass-shadow: 0 18px 40px -14px rgba(30,40,60,.22);
   --glow-a: color-mix(in srgb, var(--acc) 30%, transparent);
-  --glow-b: rgba(61,123,255,.16);
+  --glow-b: rgba(14,116,144,.14);
+  --live: #0e7490;
+  --on-live: #ffffff;
 }
 
 /* ------------------------------------------------------------ the ground -- */
@@ -54,8 +59,8 @@ html::before{
     radial-gradient(55vmax 55vmax at -15% 70%, var(--glow-b), transparent 60%);
 }
 @supports not (color: color-mix(in srgb, red 50%, blue)){
-  :root{--glow-a:rgba(163,230,53,.18)}
-  :root[data-theme="light"]{--glow-a:rgba(132,204,22,.22)}
+  :root{--glow-a:rgba(255,107,0,.18)}
+  :root[data-theme="light"]{--glow-a:rgba(242,92,5,.22)}
 }
 
 /* ------------------------------------------------------- tinted surfaces -- */
@@ -157,6 +162,8 @@ html::before{
 .home-hero .today-row:active .tag.acc{background:var(--acc-2)}
 .home-hero .today-row>.chev{display:none}
 .home-hero .today-split .tag{min-height:44px}
+/* a session already done is no call to action: a quiet line, not a big button */
+.home-hero .today-row .today-done-tag{min-height:40px;font-size:var(--fs-subhead);font-weight:500}
 .home-hero>div:has(>.btn.ghost){margin-top:8px!important}
 .home-week .wday{border-radius:999px}
 .home-week .wkleft{text-align:center;margin-top:8px}
@@ -212,6 +219,16 @@ html::before{
 .setrow:not(.cur) .stp.w,.setrow:not(.cur) .stp.r{background:none;box-shadow:inset 0 0 0 1px var(--glass-line)}
 .setrow:not(.cur) .stp.w,.setrow:not(.cur) .stp.r{--btn-floor:0px}
 .setrow-side:not(.cur) .stp.w>button,.setrow-side:not(.cur) .stp.r>button{display:none}
+
+/* ------------------------------------------------- a workout running: cyan -- */
+/* Orange is the brand, so the "workout running" state (the Start disc, its clock) takes the
+   identity's third colour, electric cyan, instead of the system orange it wore before. */
+#tabbar button.start.rec .cir{background:var(--live);color:var(--on-live);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 16px -6px var(--live)}
+#tabbar button.start.rec .cir::after{border-color:var(--live)}
+#tabbar button.start.rec span:not(.cir){color:var(--live)}
+/* Home's today row while a session runs (Home.jsx paints it orange inline) */
+.today-row .lrow-i[style*="var(--orange)"]{background:var(--live)!important;color:var(--on-live)}
+.home-hero .today-row .tag[style*="orange"]{background:var(--live)!important;color:var(--on-live)!important}
 
 /* --------------------------------------------------- translucency fallbacks -- */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){

@@ -5770,6 +5770,7 @@ export default {
   "Your own code for this set": "Tu propio código para esta serie",
   "openGym dark": "Oscuro openGym",
   "openGym green": "Verde openGym",
+  "openGym orange": "Naranja openGym",
   // --- sub-connect-146: Use your subscription (Claude, ChatGPT, Gemini connectors) ---
   "A model on your network": "Un modelo en tu red",
   "A paid ChatGPT plan, on the web. Business and Enterprise workspaces decide whether members may add their own.": "Un plan de pago de ChatGPT, en la web. En los espacios Business y Enterprise, el espacio decide si los miembros pueden añadir los suyos.",

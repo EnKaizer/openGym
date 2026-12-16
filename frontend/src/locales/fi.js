@@ -5701,6 +5701,7 @@ export default {
   "Your own code for this set": "Oma merkintäsi tälle sarjalle",
   "openGym dark": "openGym-tumma",
   "openGym green": "openGym-vihreä",
+  "openGym orange": "openGym-oranssi",
   "A model on your network": "Malli verkossasi",
   "A paid ChatGPT plan, on the web. Business and Enterprise workspaces decide whether members may add their own.": "Maksullinen ChatGPT-tilaus verkossa. Business- ja Enterprise-työtilat päättävät, saavatko jäsenet lisätä omiaan.",
   "Add openGym to the assistant app you already pay for": "Lisää openGym avustajasovellukseen, josta jo maksat",
