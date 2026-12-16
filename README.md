@@ -1,0 +1,1 @@
+Pose tracks (MediaPipe Pose Landmarker full, 33 picture + 33 world landmarks, 15 fps) derived from 'A Multi-View Raw Video Dataset of Seven Fitness Exercises with Good/Bad Form Labels', Mendeley Data v3, doi:10.17632/kgbb3yn47p.3, CC BY 4.0. Format: frontend/scripts/calibration/README.md on main.
