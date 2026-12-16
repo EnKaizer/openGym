@@ -6,7 +6,7 @@ import { t } from '../lib/i18n.js'
 import { registerCustom, healCustomEx } from '../lib/exercises.ts'
 import { syncGymInventory } from '../lib/gym-inventory.ts'
 import { DEMO, DEMO_SEEDED } from '../lib/demo.js'
-import { rememberDefaultLang } from '../lib/default-lang.js'
+import { rememberDefaultLang, FALLBACK_LANG } from '../lib/default-lang.js'
 import { guestAllowed } from '../lib/guest.js'
 import { stateJson } from '../lib/state-json.js'
 import { MOBILE, initReminderSync, nativeLoad, nativeSave, onAppActive, readJsonFile, syncReminder, writeAutoBackup, writeJsonFile } from '../lib/mobile.js'
@@ -328,7 +328,7 @@ export function draftOf(prev) {
 }
 
 // First run on a device whose language renders right-to-left starts in that language
-// rather than English; the boot script in index.html mirrors this check for the
+// rather than the fallback (pt-BR in this fork); the boot script in index.html mirrors this check for the
 // pre-paint direction. The choice is persisted like any other setting once the user
 // picks a language.
 const detectedLang = () => {
@@ -336,7 +336,7 @@ const detectedLang = () => {
     const base = (navigator.language || '').toLowerCase().split('-')[0]
     if (RTL_LANGS.has(base)) return base
   } catch (e) { /* ignore */ }
-  return 'en'
+  return FALLBACK_LANG
 }
 
 // A copy started from nothing on this device. `langAuto` marks its language as one nobody has

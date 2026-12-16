@@ -29,6 +29,6 @@ describe('direction before the app loads', () => {
   })
 
   it('uses LTR for other browsers', () => {
-    expect(firstPaint({}, 'de-DE')).toEqual({ lang: 'en', dir: 'ltr' })
+    expect(firstPaint({}, 'de-DE')).toEqual({ lang: 'pt-BR', dir: 'ltr' })
   })
 })
