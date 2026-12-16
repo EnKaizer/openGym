@@ -6211,6 +6211,8 @@ export default {
   "{0} reps, average score {1}": "{0} repeticions, nota mitjana {1}",
   "Camera angle": "Angle de càmera",
   "Camera squat check (experimental)": "Revisió de l'esquat amb càmera (experimental)",
+  "Camera form check": "Revisió de la tècnica amb la càmera",
+  "Pick an exercise, film a few reps, and get a score and tips for each one.": "Tria un exercici, grava unes quantes repeticions i rep una nota i consells per a cadascuna.",
   "Clean rep.": "Repetició neta.",
   "Depth": "Profunditat",
   "Film your squats: each rep is counted and gets a score.": "Grava els teus esquats: cada repetició es compta i rep una nota.",

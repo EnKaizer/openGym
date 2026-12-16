@@ -6182,6 +6182,8 @@ export default {
   "{0} reps, average score {1}": "{0} रेप्स, औसत अंक {1}",
   "Camera angle": "कैमरा कोण",
   "Camera squat check (experimental)": "कैमरे से स्क्वाट जाँच (प्रायोगिक)",
+  "Camera form check": "कैमरे से फ़ॉर्म जाँच",
+  "Pick an exercise, film a few reps, and get a score and tips for each one.": "एक एक्सरसाइज़ चुनें, कुछ रेप्स फ़िल्म करें, और हर एक के लिए स्कोर और टिप्स पाएँ।",
   "Clean rep.": "साफ़ रेप।",
   "Depth": "गहराई",
   "Film your squats: each rep is counted and gets a score.": "अपने स्क्वाट फ़िल्म करें: हर रेप गिना जाता है और उसे अंक मिलते हैं।",

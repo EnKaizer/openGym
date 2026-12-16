@@ -6202,6 +6202,8 @@ export default {
   "{0} reps, average score {1}": "{0} Wiederholungen, Durchschnittsnote {1}",
   "Camera angle": "Kamerawinkel",
   "Camera squat check (experimental)": "Kniebeugen-Check per Kamera (experimentell)",
+  "Camera form check": "Technik-Check per Kamera",
+  "Pick an exercise, film a few reps, and get a score and tips for each one.": "Wähle eine Übung, filme ein paar Wiederholungen und bekomm für jede eine Note und Tipps.",
   "Clean rep.": "Saubere Wiederholung.",
   "Depth": "Tiefe",
   "Film your squats: each rep is counted and gets a score.": "Filme deine Kniebeugen: Jede Wiederholung wird gezählt und bekommt eine Note.",

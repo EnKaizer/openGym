@@ -6182,6 +6182,8 @@ export default {
   "{0} reps, average score {1}": "{0} 次，平均分 {1}",
   "Camera angle": "摄像头角度",
   "Camera squat check (experimental)": "摄像头深蹲检查（实验性）",
+  "Camera form check": "相机动作检查",
+  "Pick an exercise, film a few reps, and get a score and tips for each one.": "选一个动作，拍几次，每一次都会得到评分和建议。",
   "Clean rep.": "动作标准。",
   "Depth": "深度",
   "Film your squats: each rep is counted and gets a score.": "拍下你的深蹲：每次都会计数并打分。",

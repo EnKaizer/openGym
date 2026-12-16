@@ -6182,6 +6182,8 @@ export default {
   "{0} reps, average score {1}": "{0} tekrar, ortalama puan {1}",
   "Camera angle": "Kamera açısı",
   "Camera squat check (experimental)": "Kamerayla squat kontrolü (deneysel)",
+  "Camera form check": "Kamerayla form kontrolü",
+  "Pick an exercise, film a few reps, and get a score and tips for each one.": "Bir egzersiz seç, birkaç tekrar çek ve her biri için puan ve ipucu al.",
   "Clean rep.": "Temiz tekrar.",
   "Depth": "Derinlik",
   "Film your squats: each rep is counted and gets a score.": "Squat'larını çek: her tekrar sayılır ve puan alır.",

@@ -6193,6 +6193,8 @@ export default {
   "{0} reps, average score {1}": "{0} ครั้ง คะแนนเฉลี่ย {1}",
   "Camera angle": "มุมกล้อง",
   "Camera squat check (experimental)": "ตรวจท่าสควอตด้วยกล้อง (ทดลอง)",
+  "Camera form check": "ตรวจท่าด้วยกล้อง",
+  "Pick an exercise, film a few reps, and get a score and tips for each one.": "เลือกท่าออกกำลังกาย ถ่ายวิดีโอสักไม่กี่ครั้ง แล้วรับคะแนนและคำแนะนำในแต่ละครั้ง",
   "Clean rep.": "ครั้งที่ทำได้ดี",
   "Depth": "ความลึก",
   "Film your squats: each rep is counted and gets a score.": "ถ่ายการสควอตของคุณ: ทุกครั้งจะถูกนับและได้คะแนน",

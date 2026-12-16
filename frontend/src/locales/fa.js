@@ -6148,6 +6148,8 @@ export default {
   "{0} reps, average score {1}": "{0} تکرار، میانگین نمره {1}",
   "Camera angle": "زاویه دوربین",
   "Camera squat check (experimental)": "بررسی اسکات با دوربین (آزمایشی)",
+  "Camera form check": "بررسی فرم با دوربین",
+  "Pick an exercise, film a few reps, and get a score and tips for each one.": "یک حرکت انتخاب کن، چند تکرار فیلم بگیر و برای هر کدام نمره و نکته بگیر.",
   "Clean rep.": "تکرار تمیز.",
   "Depth": "عمق",
   "Film your squats: each rep is counted and gets a score.": "اسکات‌هایت را فیلم بگیر: هر تکرار شمرده می‌شود و نمره می‌گیرد.",

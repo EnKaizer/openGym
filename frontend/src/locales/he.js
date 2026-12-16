@@ -6089,6 +6089,8 @@ export default {
   "{0} reps, average score {1}": "{0} חזרות, ציון ממוצע {1}",
   "Camera angle": "זווית מצלמה",
   "Camera squat check (experimental)": "בדיקת סקוואט במצלמה (ניסיוני)",
+  "Camera form check": "בדיקת טכניקה במצלמה",
+  "Pick an exercise, film a few reps, and get a score and tips for each one.": "בחרו תרגיל, צלמו כמה חזרות וקבלו ציון וטיפים לכל אחת.",
   "Clean rep.": "חזרה נקייה.",
   "Depth": "עומק",
   "Film your squats: each rep is counted and gets a score.": "צלמו את הסקוואטים: כל חזרה נספרת ומקבלת ציון.",

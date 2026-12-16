@@ -2,14 +2,31 @@
 
 The squat check (CAMERA_SQUAT.md) grown to the whole exercise library: the phone's camera counts a
 set of any movement it can judge (or times a hold), gives each rep a score out of 100 and says the
-one thing to fix, in Portuguese or English. Still experimental, behind the `camreps` module.
+one thing to fix, in Portuguese or English. The `camreps` module is on by default (it can be
+turned off in Settings → Modules, and every preset keeps it).
 
 - **In a workout**: an exercise's ⋯ menu → Count with the camera, on every exercise a movement
   pattern judges (`lib/movement/eligible.ts`). Rep exercises need a row set up for reps, holds
   (plank, side plank, wall sit) a row set up for time. Save writes the count (or the seconds) into
   the first open working set, the score and the main tip into its note, and ticks it. A per-side
   row gets each side's count.
-- **On its own**: Stats → Camera check, with every movement to pick from, to practise.
+- **On its own**: Home → Camera form check (`/camera-check`). First a searchable list of every
+  movement it judges, with the side it is best filmed from; then the camera. The person films a
+  few reps live, or sends a video already on the phone ("Send a video": played once at normal
+  speed, read like the camera, its end ends the set). "See my score" (or the clip's end) shows
+  the summary: the average score, the top three faults with how many reps had them, the checks
+  that went well, then film again or pick another exercise.
+
+### Fitting the body in the picture
+
+When the room is small the body gets cut off, so the camera screen has a zoom slider and a lens
+picker. The slider drives the camera's own zoom (`applyConstraints({ advanced: [{ zoom }] })`)
+where the browser reports a zoom range in `getCapabilities()` (Chrome on Android, many webcams);
+values under 1× reach the ultra-wide view on phones that expose it that way. Where there is more
+than one camera, each is a chip, opened by `deviceId`, so the wide lens can be picked directly. A
+zoom the person picks is kept when the camera restarts (a new set, the lighter model); a lens
+change starts from that lens's own zoom. A browser that reports no zoom range shows no slider;
+the lens chips and stepping back are left there.
 
 ## The rule: the whole skeleton, always
 
@@ -142,7 +159,8 @@ dataset has none of the other 30 patterns; they keep the coaching values.
 
 The camera's coaching lines are in `movement-locales/pt.ts` (pt and pt-BR) with English as the
 source, like `admin-locales/`; other languages fall back to the main packs, then English
-(`lib/movement/copy.ts`). A test keeps every pattern line translated.
+(`lib/movement/copy.ts`). Tests keep every pattern line and every `camT('...')` written in the source translated
+(`lib/movement/copy.test.js`).
 
 ## Credits
 

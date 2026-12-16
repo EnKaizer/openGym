@@ -1,13 +1,14 @@
 // The camera form check: the live camera, all 33 body points MediaPipe reads drawn over it, the
 // reps counted (or a hold timed) and a score out of 100 for each, with the one thing to fix said
-// out loud (docs/dev/CAMERA_MOVEMENT.md). Behind the experimental camreps module: on its own from
-// Stats, to practise any movement, and from an exercise's menu in the workout (MovementCamera with
+// out loud (docs/dev/CAMERA_MOVEMENT.md). The camreps module: on its own (Home, Stats), where the
+// person picks an exercise, films a few reps live or picks a video already filmed, and gets a
+// score with tips at the end; and from an exercise's menu in the workout (MovementCamera with
 // onSave), where Finish hands the count and the score to that set.
 //
 // The camera and pose loop come from the pose lab of jpodlasnisky/openGym (branch
 // feat/camera-reps, views/PoseLab.tsx), the squat rules from iamtechnoana/openGym (branch kisisel),
-// both AGPL-3.0-or-later, kept with their authors' credit. Nothing leaves the device: the picture
-// is read in the page and dropped. The camera stops whenever the page is hidden or left.
+// both AGPL-3.0-or-later, kept with their authors' credit. Nothing leaves the device: the picture,
+// live or from a video file, is read in the page and dropped. The camera stops whenever the page is hidden or left.
 import { useEffect, useMemo, useRef, useState, type JSX } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { t } from '../lib/i18n.js'
@@ -61,9 +62,53 @@ export interface CameraSet {
 /** The movements the standalone check offers: the squat, then every pattern. */
 const KINDS: CameraKind[] = ['squat', ...PATTERN_IDS]
 
+/** Step one, pick the exercise; step two, film it (or pick a video) and get the score. */
 export default function MovementCheck() {
-  const [kind, setKind] = useState<CameraKind>('squat')
-  return <MovementCamera key={kind} kind={kind} onKind={setKind} />
+  const [kind, setKind] = useState<CameraKind | null>(null)
+  if (!kind) return <MovementPicker onPick={setKind} />
+  return <MovementCamera key={kind} kind={kind} onPickAnother={() => setKind(null)} />
+}
+
+/** Lower case without accents, for the search. */
+const fold = (x: string): string => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
+export function MovementPicker({ onPick }: { onPick: (k: CameraKind) => void }) {
+  const nav = useNavigate()
+  const [q, setQ] = useState('')
+  const list = useMemo(() => KINDS
+    .map(k => ({ k, name: camT(kindInfo(k).name), side: kindInfo(k).views[0] === 'side' }))
+    .sort((a, b) => a.name.localeCompare(b.name)), [])
+  const shown = q.trim() ? list.filter(x => fold(x.name).includes(fold(q.trim()))) : list
+  return <div className="sq sq-picker">
+    <div className="hdr">
+      <button className="iconbtn" data-back="/home" onClick={() => nav('/home')} aria-label={t('Back')}><Icon name="chevronLeft" /></button>
+      <div style={{ flex: 1, marginInlineStart: 12 }}><h1>{camT('Camera check')}</h1>
+        <div className="sub">{camT('Which exercise will you do? Film a few reps and get a score with tips.')}</div></div>
+    </div>
+    <input className="sq-search" type="search" value={q} onChange={e => setQ(e.target.value)}
+      placeholder={camT('Search exercise')} aria-label={camT('Search exercise')} />
+    <ul className="sq-pick-list">
+      {shown.map(({ k, name, side }) => <li key={k}>
+        <button type="button" className="sq-pick" onClick={() => onPick(k)}>
+          <span className="sq-pick-name">{name}</span>
+          <span className="small dim">{camT(side ? 'Best filmed from the side.' : 'Best filmed from the front.')}</span>
+        </button>
+      </li>)}
+    </ul>
+    {!shown.length && <div className="small dim">{camT('No exercise with that name.')}</div>}
+    <div className="sq-note small dim">{camT('Not judged by the camera: stretches, yoga, mobility, cardio machines, jumps, throws and Olympic lifts.')}</div>
+  </div>
+}
+
+/** How each check went over the set: its average grade, the weakest first. */
+function checkAverages(results: readonly MoveResult[]): { label: string; tip: string; grade: number }[] {
+  const by = new Map<string, { label: string; tip: string; sum: number; n: number }>()
+  for (const r of results) for (const c of r.checks) {
+    const x = by.get(c.id) ?? { label: c.label, tip: c.tip, sum: 0, n: 0 }
+    x.sum += c.grade; x.n++
+    by.set(c.id, x)
+  }
+  return [...by.values()].map(x => ({ label: x.label, tip: x.tip, grade: x.sum / x.n })).sort((a, b) => a.grade - b.grade)
 }
 
 interface Props {
@@ -75,16 +120,16 @@ interface Props {
   /** In a workout: Save hands the set over. Without it the screen is the standalone check. */
   onSave?: (r: CameraSet) => void
   onCancel?: () => void
-  /** Standalone: pick another movement. */
-  onKind?: (k: CameraKind) => void
+  /** Standalone: back to the list of exercises. */
+  onPickAnother?: () => void
 }
 
-export function MovementCamera({ kind, oneSide = false, title, onSave, onCancel, onKind }: Props) {
+export function MovementCamera({ kind, oneSide = false, title, onSave, onCancel, onPickAnother }: Props) {
   const nav = useNavigate()
   const inWorkout = !!onSave
   const info = useMemo(() => kindInfo(kind), [kind])
   const hold = info.kind === 'hold'
-  const leave = () => (onCancel ? onCancel() : nav('/stats'))
+  const leave = () => (onCancel ? onCancel() : onPickAnother ? onPickAnother() : nav('/home'))
   const [finished, setFinished] = useState(false)
   const S = useStore(s => s.S)
   const videoRef = useRef<HTMLVideoElement | null>(null)
@@ -100,6 +145,18 @@ export function MovementCamera({ kind, oneSide = false, title, onSave, onCancel,
   const [live, setLive] = useState<Pick<MoveFrame, 'count' | 'phase' | 'view' | 'guessing' | 'holdMs'> & { seen: number }>({ count: 0, phase: 'setup', view: info.views[0]!, guessing: true, holdMs: 0, seen: 0 })
   const [results, setResults] = useState<MoveResult[]>([])
   const finishRef = useRef<(() => void) | null>(null)
+  /** A video already filmed, read in place of the live camera (standalone only). */
+  const [clip, setClip] = useState<File | null>(null)
+  const fileRef = useRef<HTMLInputElement | null>(null)
+  // Fitting the whole body in a small room: the cameras the device has (a phone's ultra wide lens
+  // shows the most) and the zoom of the one in use, where the browser lets a page set it. Zoom
+  // changes the lens's field of view, not a crop, so the 33 points stay right.
+  const [cams, setCams] = useState<{ id: string; label: string }[]>([])
+  const [deviceId, setDeviceId] = useState<string | null>(null)
+  const [zoomCaps, setZoomCaps] = useState<{ min: number; max: number; step: number } | null>(null)
+  const [zoom, setZoom] = useState<number | null>(null)
+  const trackRef = useRef<MediaStreamTrack | null>(null)
+  const zoomWant = useRef<number | null>(null)
 
   const say = useRef<(text: string) => void>(() => {})
   say.current = text => { if (voice) void speak(text, { ...voiceOpts(S), queue: false }) }
@@ -133,17 +190,38 @@ export function MovementCamera({ kind, oneSide = false, title, onSave, onCancel,
     if (!inWorkout) setResults([])
     setLive({ count: 0, phase: 'setup', view: viewChoice === 'auto' ? info.views[0]! : viewChoice, guessing: viewChoice === 'auto', holdMs: 0, seen: 0 })
     setStatus('starting')
+    let url: string | null = null
     ;(async () => {
-      const md = globalThis.navigator?.mediaDevices
-      if (!md || typeof md.getUserMedia !== 'function') { setStatus('unavailable'); return }
-      try {
-        stream = await md.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false })
-      } catch (e) { if (!done) setStatus(cameraError(e)); return }
-      if (done) { stream.getTracks().forEach(tr => tr.stop()); return }
       const v = videoRef.current
       if (!v) return
-      v.srcObject = stream
-      try { await v.play() } catch { /* autoplay rules: it runs once the page lets it */ }
+      if (clip) {
+        // A video file: played once at normal speed and read like the camera; its end ends the set.
+        url = URL.createObjectURL(clip)
+        v.srcObject = null
+        v.loop = false
+        v.src = url
+        v.onended = () => { if (!done) { finishRef.current?.(); setFinished(true) } }
+      } else {
+        const md = globalThis.navigator?.mediaDevices
+        if (!md || typeof md.getUserMedia !== 'function') { setStatus('unavailable'); return }
+        try {
+          stream = await md.getUserMedia({
+            video: { ...(deviceId ? { deviceId: { exact: deviceId } } : { facingMode: { ideal: facing } }), width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: false,
+          })
+        } catch (e) { if (!done) setStatus(cameraError(e)); return }
+        if (done) { stream.getTracks().forEach(tr => tr.stop()); return }
+        const track = stream.getVideoTracks()[0] ?? null
+        trackRef.current = track
+        readZoom(track)
+        // Labels are only given once the camera is allowed, so the list is read now.
+        try {
+          const all = await md.enumerateDevices()
+          if (!done) setCams(all.filter(d => d.kind === 'videoinput' && d.deviceId).map((d, i) => ({ id: d.deviceId, label: d.label || camT('Camera {0}', i + 1) })))
+        } catch { /* no list: the switch button still flips front and back */ }
+        v.srcObject = stream
+        try { await v.play() } catch { /* autoplay rules: it runs once the page lets it */ }
+      }
       if (done) return
       setStatus('loading')
       const giveUp = () => {
@@ -199,6 +277,10 @@ export function MovementCamera({ kind, oneSide = false, title, onSave, onCancel,
         }
       })
       try { await s.start(v) } catch { giveUp(); return }
+      if (clip) {
+        // The model is ready: the clip starts from its first frame now, so no rep is missed.
+        try { v.currentTime = 0; await v.play() } catch { giveUp(); return }
+      }
       if (!done) setStatus('live')
     })()
     return () => {
@@ -206,12 +288,35 @@ export function MovementCamera({ kind, oneSide = false, title, onSave, onCancel,
       if (source) source.stop()
       if (stream) stream.getTracks().forEach(tr => tr.stop())
       const v = videoRef.current
-      if (v) v.srcObject = null
+      if (v) { v.onended = null; v.pause(); v.srcObject = null; if (url) v.removeAttribute('src') }
+      if (url) URL.revokeObjectURL(url)
+      trackRef.current = null
     }
-  }, [facing, viewChoice, hidden, setNo, finished, model, kind, oneSide])
+  }, [facing, deviceId, viewChoice, hidden, setNo, finished, model, kind, oneSide, clip])
+
+  /** The zoom range of the camera in use, where the browser tells (Chrome on Android, some webcams). */
+  function readZoom(track: MediaStreamTrack | null) {
+    type ZoomCaps = { zoom?: { min?: number; max?: number; step?: number } }
+    const caps = (track?.getCapabilities?.() ?? {}) as ZoomCaps
+    const z = caps.zoom
+    if (z && typeof z.min === 'number' && typeof z.max === 'number' && z.max > z.min) {
+      setZoomCaps({ min: z.min, max: z.max, step: z.step || 0.1 })
+      // A zoom the person picked is kept when the camera restarts (a new set, the lighter model).
+      const want = zoomWant.current
+      if (want != null && want >= z.min && want <= z.max) { applyZoom(want); return }
+      const now = (track?.getSettings?.() as { zoom?: number } | undefined)?.zoom
+      setZoom(typeof now === 'number' ? now : Math.min(z.max, Math.max(z.min, 1)))
+    } else { setZoomCaps(null); setZoom(null) }
+  }
+  function applyZoom(z: number) {
+    zoomWant.current = z
+    setZoom(z)
+    const tr = trackRef.current
+    if (tr) void tr.applyConstraints({ advanced: [{ zoom: z } as MediaTrackConstraintSet] }).catch(() => {})
+  }
 
   const failed = status === 'denied' || status === 'unavailable' || status === 'failed'
-  const mirror = facing === 'user' ? ' mirror' : ''
+  const mirror = facing === 'user' && !clip ? ' mirror' : ''
   const last = results[results.length - 1]
   const sum = summarizeMoves(results)
   const average = results.length ? sum.average : null
@@ -223,6 +328,11 @@ export function MovementCamera({ kind, oneSide = false, title, onSave, onCancel,
       : hold ? (live.phase === 'hold' ? camT('In position') : camT('Get into position')) : camT(info.setup)
 
   const finish = () => { finishRef.current?.(); setFinished(true) }
+  const again = () => { setResults([]); setFinished(false); setSetNo(n => n + 1) }
+  const pickClip = (f: File | null | undefined) => { if (f) { setResults([]); setFinished(false); setClip(f) } }
+  const checks = checkAverages(results)
+  const strong = checks.filter(c => c.grade >= 0.9)
+  const faults = Object.values(sum.faults).sort((a, b) => b.n - a.n).slice(0, 3)
   const save = () => {
     if (!onSave || !results.length) return
     onSave({
@@ -234,17 +344,18 @@ export function MovementCamera({ kind, oneSide = false, title, onSave, onCancel,
   return <div className={'sq' + (inWorkout ? ' sq-viewer' : '')}>
     <div className="hdr">
       <button className="iconbtn" data-back={inWorkout ? undefined : '/stats'} onClick={leave} aria-label={t('Back')}><Icon name="chevronLeft" /></button>
-      <div style={{ flex: 1, marginInlineStart: 12 }}><h1>{title || camT('Camera check')}</h1>
-        <div className="sub">{inWorkout
-          ? camT(hold ? 'Film your hold: the time and your form are checked.' : 'Film your set: each rep is counted and gets a score.')
-          : camT('Pick a movement, film it, and get each rep scored.')}</div></div>
-      {!failed && !finished && <button type="button" className="iconbtn" aria-label={t('Switch camera')}
-        onClick={() => setFacing(f => (f === 'user' ? 'environment' : 'user'))}><Icon name="repeat" /></button>}
+      <div style={{ flex: 1, marginInlineStart: 12 }}><h1>{title || camT(info.name)}</h1>
+        <div className="sub">{camT(hold ? 'Film your hold: the time and your form are checked.' : 'Film your set: each rep is counted and gets a score.')}</div></div>
+      {!failed && !finished && !clip && <button type="button" className="iconbtn" aria-label={t('Switch camera')}
+        onClick={() => { zoomWant.current = null; setDeviceId(null); setFacing(f => (f === 'user' ? 'environment' : 'user')) }}><Icon name="repeat" /></button>}
     </div>
 
-    {onKind && !finished && <div className="sq-kinds" role="group" aria-label={camT('Movement')}>
-      {KINDS.map(k => <button key={k} type="button" className={'sq-chip' + (k === kind ? ' on' : '')} aria-pressed={k === kind}
-        onClick={() => onKind(k)}>{camT(kindInfo(k).name)}</button>)}
+    {!inWorkout && !finished && <div className="sq-row" role="group" aria-label={camT('Video source')}>
+      <button type="button" className={'sq-chip' + (!clip ? ' on' : '')} aria-pressed={!clip}
+        onClick={() => { setClip(null); setResults([]) }}><Icon name="camera" /> {camT('Live camera')}</button>
+      <button type="button" className={'sq-chip' + (clip ? ' on' : '')} aria-pressed={!!clip}
+        onClick={() => fileRef.current?.click()}><Icon name="folder" /> {clip ? camT('Another video') : camT('Send a video')}</button>
+      <input ref={fileRef} type="file" accept="video/*" hidden onChange={e => { pickClip(e.target.files?.[0]); e.target.value = '' }} />
     </div>}
 
     {!finished && <div className="sq-stage" data-swipe-ignore>
@@ -261,7 +372,7 @@ export function MovementCamera({ kind, oneSide = false, title, onSave, onCancel,
             <video ref={videoRef} className={'sq-video' + mirror} playsInline muted autoPlay />
             <canvas ref={canvasRef} className={'sq-canvas' + mirror} aria-hidden="true" />
             {status !== 'live' && <div className="sq-wait" aria-live="polite">
-              {status === 'loading' ? t('Loading the pose model…') : t('Waking up the camera…')}</div>}
+              {status === 'loading' ? t('Loading the pose model…') : clip ? camT('Opening the video…') : t('Waking up the camera…')}</div>}
             {status === 'live' && <>
               <div className="sq-count" aria-live="polite">
                 {hold
@@ -277,17 +388,50 @@ export function MovementCamera({ kind, oneSide = false, title, onSave, onCancel,
     </div>}
 
     {finished && <div className="sq-done">
+      {results.length > 0 && !inWorkout && <div className="sq-grade">
+        <b className={'sq-pts ' + scoreClass(average ?? 0)}>{average}</b>
+        <span>{camT('Overall score')}</span>
+      </div>}
       <div className="sq-done-head">{hold
         ? camT('{0} s held, score {1}', sum.secs, average ?? 0)
         : camT('{0} reps, average score {1}', results.length, average ?? 0)}</div>
+      {!results.length && <div className="small dim">{camT('No rep was counted. Check that your whole body is in the picture, start still for two seconds, and try again.')}</div>}
       {showSides && !hold && <div className="small dim">{camT('Left {0} · Right {1}', sum.sides.L, sum.sides.R)}</div>}
-      {mainTip(results) && <div className="small dim">{camT(mainTip(results)!)}</div>}
-      <button type="button" className="btn primary" disabled={!results.length} onClick={save}><span>{t('Save to set')}</span></button>
-      <button type="button" className="btn tinted" onClick={leave}><span>{t('Discard')}</span></button>
+      {inWorkout && mainTip(results) && <div className="small dim">{camT(mainTip(results)!)}</div>}
+      {!inWorkout && faults.length > 0 && <div className="sq-fb">
+        <div className="sq-fb-t">{camT('To improve')}</div>
+        <ul>{faults.map(f => <li key={f.tip}>{camT(f.tip)} <span className="dim">{camT('({0} of {1} reps)', f.n, results.length)}</span></li>)}</ul>
+      </div>}
+      {!inWorkout && strong.length > 0 && <div className="sq-fb">
+        <div className="sq-fb-t">{camT('Done well')}</div>
+        <div className="small">{strong.map(c => camT(c.label)).join(' · ')}</div>
+      </div>}
+      {!inWorkout && results.length > 0 && !faults.length && <div className="small">{camT('Clean set: nothing to fix.')}</div>}
+      {inWorkout ? <>
+        <button type="button" className="btn primary" disabled={!results.length} onClick={save}><span>{t('Save to set')}</span></button>
+        <button type="button" className="btn tinted" onClick={leave}><span>{t('Discard')}</span></button>
+      </> : <>
+        <button type="button" className="btn primary" onClick={again}><span>{camT(clip ? 'Watch the video again' : 'Film again')}</span></button>
+        <button type="button" className="btn tinted" onClick={leave}><span>{camT('Another exercise')}</span></button>
+      </>}
     </div>}
 
     {!failed && !finished && <div className="sq-controls">
       <div className="sq-setup small dim">{camT(info.setup)} {bestView}</div>
+      {!clip && status === 'live' && <div className="sq-fit">
+        {zoomCaps && zoom != null && <label className="sq-zoom">
+          <span>{camT('Zoom')} <b>{zoom.toFixed(1)}×</b></span>
+          <input type="range" min={zoomCaps.min} max={zoomCaps.max} step={zoomCaps.step} value={zoom}
+            aria-label={camT('Zoom')} onChange={e => applyZoom(Number(e.target.value))} />
+        </label>}
+        {cams.length > 1 && <div className="sq-row" role="group" aria-label={camT('Lens')}>
+          {cams.map(c => <button key={c.id} type="button" className={'sq-chip' + (trackRef.current?.getSettings?.().deviceId === c.id ? ' on' : '')}
+            onClick={() => { zoomWant.current = null; setDeviceId(c.id) }}>{c.label}</button>)}
+        </div>}
+        <div className="small dim">{zoomCaps
+          ? camT('Body cut off? Zoom out, pick the wide lens, or step back.')
+          : camT('Body cut off? Pick the wide lens if there is one, turn the phone sideways, or step back.')}</div>
+      </div>}
       <div className="sq-row" role="group" aria-label={t('Camera angle')}>
         {(['auto', 'side', 'front'] as const).map(v => <button key={v} type="button" className={'sq-chip' + (viewChoice === v ? ' on' : '')}
           aria-pressed={viewChoice === v} onClick={() => setViewChoice(v)}>
@@ -297,7 +441,7 @@ export function MovementCamera({ kind, oneSide = false, title, onSave, onCancel,
       </div>
       {inWorkout
         ? <button type="button" className="btn primary" onClick={finish}><span>{t('Finish set')}</span></button>
-        : <button type="button" className="btn tinted" disabled={status !== 'live'} onClick={() => setSetNo(n => n + 1)}><span>{t('New set')}</span></button>}
+        : <button type="button" className="btn primary" disabled={status !== 'live'} onClick={finish}><span>{camT('See my score')}</span></button>}
     </div>}
     {failed && <div className="sq-controls">
       <button type="button" className="btn tinted" onClick={leave}><span>{t('Back')}</span></button>
@@ -315,7 +459,6 @@ export function MovementCamera({ kind, oneSide = false, title, onSave, onCancel,
         </li>)}
       </ol>
     </div>}
-    {!inWorkout && <div className="sq-note small dim">{camT('Not judged by the camera: stretches, yoga, mobility, cardio machines, jumps, throws and Olympic lifts.')}</div>}
     <div className="sq-note small dim">{t('Nothing leaves your device: the picture is read here and never saved.')}</div>
   </div>
 }

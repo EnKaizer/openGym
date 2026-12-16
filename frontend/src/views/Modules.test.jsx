@@ -58,8 +58,7 @@ describe('the Modules page', () => {
     for (const m of MODULES) {
       expect(row(m.title), m.id).toBeTruthy()
       expect(row(m.title).querySelector('.lrow-s').textContent).toBe(m.desc)
-      // The experimental camera squat check is the one module off until chosen.
-      expect(sw(m.title).getAttribute('aria-checked')).toBe(m.id === 'camreps' ? 'false' : 'true')
+      expect(sw(m.title).getAttribute('aria-checked')).toBe('true')
     }
     expect(row('Start from').querySelector('.lrow-v').textContent).toBe('Everything')
   })
@@ -76,7 +75,7 @@ describe('the Modules page', () => {
     mount()
     expect(sw('Seasonal themes').getAttribute('aria-checked')).toBe('false')
     expect(row('Start from').querySelector('.lrow-v').textContent).toBe('Custom')
-    expect(host.textContent).toContain('11 of 13 modules on.')   // Seasonal and the camera squat check off
+    expect(host.textContent).toContain('12 of 13 modules on.')   // Seasonal off
     act(() => sw('Seasonal themes').click())
     expect(isOn(mocks.S, 'seasonal')).toBe(true)
   })

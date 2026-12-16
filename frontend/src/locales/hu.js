@@ -6185,6 +6185,8 @@ export default {
   "{0} reps, average score {1}": "{0} ismétlés, átlagpontszám {1}",
   "Camera angle": "Kameraszög",
   "Camera squat check (experimental)": "Guggolásellenőrzés kamerával (kísérleti)",
+  "Camera form check": "Technika-ellenőrzés kamerával",
+  "Pick an exercise, film a few reps, and get a score and tips for each one.": "Válassz egy gyakorlatot, vegyél fel néhány ismétlést, és mindegyikre kapsz pontszámot és tippeket.",
   "Clean rep.": "Tiszta ismétlés.",
   "Depth": "Mélység",
   "Film your squats: each rep is counted and gets a score.": "Vedd fel a guggolásaidat: minden ismétlést megszámolunk és pontozunk.",

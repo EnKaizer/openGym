@@ -6179,6 +6179,8 @@ export default {
   "{0} reps, average score {1}": "Повторів: {0}, середня оцінка {1}",
   "Camera angle": "Кут камери",
   "Camera squat check (experimental)": "Перевірка присідання камерою (експериментально)",
+  "Camera form check": "Перевірка техніки камерою",
+  "Pick an exercise, film a few reps, and get a score and tips for each one.": "Оберіть вправу, зніміть кілька повторень і отримайте оцінку та поради до кожного.",
   "Clean rep.": "Чистий повтор.",
   "Depth": "Глибина",
   "Film your squats: each rep is counted and gets a score.": "Зніміть свої присідання: кожен повтор зараховується й отримує оцінку.",

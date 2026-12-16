@@ -34,9 +34,10 @@ export const MODULES = [
     desc: 'Log sets from your wrist on an Apple Watch, Wear OS, Garmin or Zepp watch.' },
   { id: 'checkin', group: 'training', icon: 'qr', tint: 'var(--blue)', title: 'Gym check-in',
     desc: 'Your membership codes on Home, and NFC stickers that start a workout.' },
-  // Experimental, off until switched on (isOn below) and outside "Everything".
-  { id: 'camreps', group: 'training', icon: 'camera', tint: 'var(--green)', title: 'Camera squat check (experimental)',
-    desc: 'Film your squats: each rep is counted and gets a score.' },
+  // The camera form check (docs/dev/CAMERA_MOVEMENT.md): pick an exercise, film a few reps, get a
+  // score and tips. On by default since it was calibrated on filmed sets (2026-12).
+  { id: 'camreps', group: 'training', icon: 'camera', tint: 'var(--acc)', title: 'Camera form check',
+    desc: 'Pick an exercise, film a few reps, and get a score and tips for each one.' },
   { id: 'body', group: 'body', icon: 'scale', tint: 'var(--teal)', title: 'Body',
     desc: 'Weigh-ins, measurements, progress photos and your weight goal.' },
   { id: 'health', group: 'body', icon: 'heart', tint: 'var(--red)', title: 'Health',
@@ -61,11 +62,11 @@ export const GROUPS = [
   { id: 'extras', title: 'Extras' },
 ]
 
-// Experimental modules: off until someone switches them on, and in no preset.
-const OFF_BY_DEFAULT = new Set(['camreps'])
+// Experimental modules: off until someone switches them on, and in no preset. None right now.
+const OFF_BY_DEFAULT = new Set()
 
 /* The presets, smallest first. Each names the modules it turns on; every other one is off. */
-const TRAINING = ['effort', 'plates', 'watch']
+const TRAINING = ['effort', 'plates', 'watch', 'camreps']
 export const PRESETS = [
   { id: 'training', title: 'Just training', desc: 'Log, plan, progress. Nothing else on the screen.', on: TRAINING },
   { id: 'body', title: 'Training and body', desc: 'Plus weigh-ins, measurements, photos and your health apps.', on: [...TRAINING, 'strength', 'body', 'health'] },

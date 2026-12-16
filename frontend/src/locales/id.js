@@ -6147,6 +6147,8 @@ export default {
   "{0} reps, average score {1}": "{0} repetisi, nilai rata-rata {1}",
   "Camera angle": "Sudut kamera",
   "Camera squat check (experimental)": "Cek squat dengan kamera (eksperimental)",
+  "Camera form check": "Cek teknik dengan kamera",
+  "Pick an exercise, film a few reps, and get a score and tips for each one.": "Pilih latihan, rekam beberapa repetisi, dan dapatkan skor serta tips untuk tiap repetisi.",
   "Clean rep.": "Repetisi bersih.",
   "Depth": "Kedalaman",
   "Film your squats: each rep is counted and gets a score.": "Rekam squat kamu: setiap repetisi dihitung dan diberi nilai.",

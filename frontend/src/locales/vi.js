@@ -6148,6 +6148,8 @@ export default {
   "{0} reps, average score {1}": "{0} lần, điểm trung bình {1}",
   "Camera angle": "Góc máy ảnh",
   "Camera squat check (experimental)": "Kiểm tra squat bằng camera (thử nghiệm)",
+  "Camera form check": "Kiểm tra kỹ thuật bằng camera",
+  "Pick an exercise, film a few reps, and get a score and tips for each one.": "Chọn một bài tập, quay vài lần lặp và nhận điểm cùng mẹo cho từng lần.",
   "Clean rep.": "Lần lặp chuẩn.",
   "Depth": "Độ sâu",
   "Film your squats: each rep is counted and gets a score.": "Quay các lần squat: mỗi lần được đếm và chấm điểm.",

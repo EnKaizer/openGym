@@ -13,6 +13,8 @@ export const PT_BR_OVERRIDES = {
   "{0} reps, average score {1}": "{0} repetições, nota média {1}",
   "Camera angle": "Ângulo da câmera",
   "Camera squat check (experimental)": "Análise de agachamento pela câmera (experimental)",
+  "Camera form check": "Avaliação pela câmera",
+  "Pick an exercise, film a few reps, and get a score and tips for each one.": "Escolha um exercício, filme algumas repetições e receba uma nota e dicas para cada uma.",
   "Clean rep.": "Repetição perfeita.",
   "Depth": "Profundidade",
   "Film your squats: each rep is counted and gets a score.": "Filme seus agachamentos: cada repetição é contada e ganha uma nota.",
