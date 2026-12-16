@@ -4,11 +4,11 @@
 // code for a watch token (app-side/index.js). In the phone's language (setting/i18n).
 import { gettext } from 'i18n'
 
-// The brand's green as a fill (with its near-black on it), and a deeper shade of it as words on the
-// settings page's light background, where #a3e635 itself is 1.5:1 (#4a7a0e is 5.2:1).
-const LIME = '#A3E635'
+// The brand's orange as a fill (with its near-black on it), and a deeper shade of it as words on the
+// settings page's light background, where #ff6b00 itself is 1.5:1 (#a84000 is 5.2:1).
+const LIME = '#FF6B00'
 const ON_LIME = '#0C0E12'
-const LIME_TEXT = '#4A7A0E'
+const LIME_TEXT = '#A84000'
 const QUIET = '#6E6E73'
 
 AppSettingsPage({

@@ -130,10 +130,10 @@ extension Color {
     }
 }
 
-/// The brand's colours: the green (#a3e635), what every surface falls back on until the app has
+/// The brand's colours: the green (#ff6b00), what every surface falls back on until the app has
 /// said which accent it wears (1.4.5), and the near-black (#0c0e12) that reads on it.
 extension Color {
-    static let openGymGreen = Color(red: 0xa3 / 255, green: 0xe6 / 255, blue: 0x35 / 255)
+    static let openGymGreen = Color(red: 0xff / 255, green: 0x6b / 255, blue: 0x00 / 255)
     static let openGymInk = Color(red: 0x0c / 255, green: 0x0e / 255, blue: 0x12 / 255)
 }
 
@@ -148,7 +148,7 @@ extension Color {
     }
 
     /// The colour as text on white: darkened in steps until it reads at 4.5:1 (a bright accent like
-    /// the brand's green or a yellow needs far more than the 28 % the system green got by on).
+    /// the brand's orange or a yellow needs far more than the 28 % the system green got by on).
     var readableOnWhite: Color {
         var by: CGFloat = 0.28
         var c = darker(by)
@@ -1580,13 +1580,13 @@ struct OpenGymMarkShape: Shape {
     }
 }
 
-/// The mark in brand green (#A3E635), `width` points wide. The logo's colour, never the accent.
+/// The mark in brand orange (#FF6B00), `width` points wide. The logo's colour, never the accent.
 struct OpenGymMark: View {
     var width: CGFloat = 20
 
     var body: some View {
         OpenGymMarkShape()
-            .fill(Color(red: 163 / 255, green: 230 / 255, blue: 53 / 255))
+            .fill(Color(red: 255 / 255, green: 107 / 255, blue: 0 / 255))
             .frame(width: width, height: width * 174 / 352)
             .accessibilityHidden(true)
     }
