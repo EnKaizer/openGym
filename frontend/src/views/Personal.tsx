@@ -342,7 +342,7 @@ function Ask() {
     {step === 3 && <div className="cs-sec">
       <div className="cs-two">
         <Field label={t('Age')}><input inputMode="numeric" value={f.age ?? ''} onChange={e => set('age', num(e.target.value))} /></Field>
-        <Field label={t('Sex')}><select value={f.sex || ''} onChange={e => set('sex', e.target.value || undefined)}><option value="">—</option><option value="f">{t('Female')}</option><option value="m">{t('Male')}</option><option value="x">{t('Other')}</option></select></Field>
+        <Field label={t('Sex')}><select value={f.sex || ''} onChange={e => set('sex', e.target.value || undefined)}><option value="" /><option value="f">{t('Female')}</option><option value="m">{t('Male')}</option><option value="x">{t('Other')}</option></select></Field>
       </div>
       <div className="cs-two">
         <Field label={t('Height (cm)')}><input inputMode="numeric" value={f.heightCm ?? ''} onChange={e => set('heightCm', num(e.target.value))} /></Field>
