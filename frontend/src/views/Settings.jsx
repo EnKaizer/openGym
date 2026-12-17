@@ -1421,6 +1421,8 @@ export default function Settings({ page = null, find = null, via = null, entryKe
           {user.admin && <Row icon="crown" iconTint="var(--indigo)" title={t('Admin dashboard')} accessory="chevron" onClick={() => nav('/admin')} />}
           {pageVisible('trainer', ctx) && <Row icon="personCircle" iconTint="var(--acc)" title={t('Trainer & gym')} subtitle={t('Who sees what of your training')} accessory="chevron" onClick={() => nav('/settings/trainer')} />}
           {pageVisible('trainer', ctx) && showsDashboard(config) && <Row icon="clipboard" iconTint="var(--orange)" title={t('Trainer dashboard')} subtitle={t('The people you train, and how they are doing')} accessory="chevron" onClick={() => nav('/trainer')} />}
+          {pageVisible('trainer', ctx) && <Row icon="figureStrength" iconTint="var(--orange)" title={t('Find a personal trainer')} subtitle={t('Ask for a workout or a monthly plan')} accessory="chevron" onClick={() => nav('/personal')} />}
+          {pageVisible('trainer', ctx) && !showsDashboard(config) && config?.trainers?.consult?.signup === 'open' && <Row icon="clipboard" iconTint="var(--orange)" title={t('Are you a personal trainer?')} subtitle={t('Take clients and charge in the app')} accessory="chevron" onClick={() => nav('/trainer')} />}
           {/* A code to sign in on a computer (#551), behind the same proof as in a browser. */}
           <DeviceLinkRow state={passkeys.st} />
           <AccountIdRow id={user.id} />
@@ -1449,6 +1451,8 @@ export default function Settings({ page = null, find = null, via = null, entryKe
           {user.admin && <Row icon="crown" iconTint="var(--indigo)" title={t('Admin dashboard')} accessory="chevron" onClick={() => nav('/admin')} />}
           {pageVisible('trainer', ctx) && <Row icon="personCircle" iconTint="var(--acc)" title={t('Trainer & gym')} subtitle={t('Who sees what of your training')} accessory="chevron" onClick={() => nav('/settings/trainer')} />}
           {pageVisible('trainer', ctx) && showsDashboard(config) && <Row icon="clipboard" iconTint="var(--orange)" title={t('Trainer dashboard')} subtitle={t('The people you train, and how they are doing')} accessory="chevron" onClick={() => nav('/trainer')} />}
+          {pageVisible('trainer', ctx) && <Row icon="figureStrength" iconTint="var(--orange)" title={t('Find a personal trainer')} subtitle={t('Ask for a workout or a monthly plan')} accessory="chevron" onClick={() => nav('/personal')} />}
+          {pageVisible('trainer', ctx) && !showsDashboard(config) && config?.trainers?.consult?.signup === 'open' && <Row icon="clipboard" iconTint="var(--orange)" title={t('Are you a personal trainer?')} subtitle={t('Take clients and charge in the app')} accessory="chevron" onClick={() => nav('/trainer')} />}
           <PasskeysRow state={passkeys.st} changed={credsChanged} />
           <OidcRow state={passkeys.st} changed={credsChanged} />
           <DeviceLinkRow state={passkeys.st} />

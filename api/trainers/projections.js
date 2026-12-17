@@ -163,7 +163,7 @@ export function customNames(S, ids) {
 }
 
 /** Weekly numbers for the overview: sessions (metrics) and, with workouts, volume and the best e1RM lifts. */
-function stats(S, levels, today, weeks = 8) {
+export function stats(S, levels, today, weeks = 8) {
   const ws = dated(S);
   const first = weekOf(addDays(today, -7 * (weeks - 1)), S);
   const rows = Array.from({ length: weeks }, (_, i) => ({ week: addDays(first, 7 * i), sessions: 0, volume: 0 }));

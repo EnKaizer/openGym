@@ -275,6 +275,40 @@ never sees the token. Linking an openNutrition account in openGym (and sealing t
 `DATA_DIR/integrations/`) comes with openNutrition's public release; until then `tokenFor` returns
 nothing and the source reports `not-linked`.
 
+## Consultancy (personal trainers online)
+
+Built on everything above: a personal trainer with a public profile and prices, members asking for
+a workout or a monthly plan with an intake form, offers, the monthly charges with a Pix code, and
+the trainer's money. `api/trainers/consult-routes.js` (routes), `consult-store.js`
+(`DATA_DIR/consult.json`), `finance.js` (the money summary) and `pix.js` (the Pix code). On the app
+side, `views/Personal.tsx` (`#/personal`, the member) and `components/TrainerConsult.tsx` (the
+Requests, Money and Profile tabs of `#/trainer`). Only with `TRAINERS=on`.
+
+- **Becoming a trainer.** With `CONSULT_SIGNUP` on (the default) anyone saves a profile at
+  `POST /api/consult/me` and is a free trainer from then on (`org.setFreeTrainer(uid, true, 'self')`);
+  with it off only someone an admin made a trainer may. A profile has name, CREF, city, online / in
+  person, specialties, plans (name, monthly or once, price in cents) and a Pix key. Listed profiles
+  of active trainers make the directory (`GET /api/consult/trainers`).
+- **Requests.** A member sends the intake form (goal, level, days, minutes, place, equipment, age,
+  sex, height, weight, injuries, conditions, medication, sleep, stress, likes, the seven PAR-Q
+  answers and a message), the sharing levels for when they connect, the `consult` consent and, if
+  ticked, a summary of their training (`projections.js` summarize and stats). To one trainer, or to
+  the **open board**, where every trainer reads it without the member's name. At most 5 open, 10 a
+  day. A yes in the PAR-Q is flagged for the trainer.
+- **Deal.** A request naming one of the trainer's plans can be accepted outright; otherwise trainers
+  send offers (a plan or a name, kind and price) and the member chooses one. Either way
+  `org.connectDirect` makes an active grant at the member's levels (their consent was given with the
+  request), and the plan starts. A trainer can also offer a plan to someone already connected by
+  code; it starts when the member accepts. A plan whose connection ended ends too.
+- **Charges.** Made lazily on each read, one per month from the start (the first due the day it
+  starts, then on the due day), never for a month spent paused or after the end (`billedThrough`).
+  An open charge carries a static Pix code (BR Code, CRC16) for its amount to the trainer's key: the
+  member copies it or scans the QR, says "I paid", and the trainer confirms. The server never holds
+  money. The trainer can also mark paid (Pix, cash, card, transfer), open again, or waive.
+- **Money.** `GET /api/consult/finance`: received this month (charges paid plus other income),
+  expenses and profit, to receive, late, claimed, monthly recurring revenue, active clients, average
+  ticket, plans ended in 30 days, by plan, six months as bars, and a CSV export in the app.
+
 ## Storage
 
 `DATA_DIR/org.json` (plus `org.json.bak`), written temp-then-rename like `db.json`:
