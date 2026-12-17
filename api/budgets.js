@@ -16,6 +16,10 @@ export const BUDGETS = {
   // Member side
   'sharing.read': { max: 600, windowMs: H },          // the sharing page, the log, the export
   'sharing.write': { max: 60, windowMs: H },          // connect, change, disconnect, leave
+  // Consultancy (trainers/consult-routes.js)
+  'consult.read': { max: 900, windowMs: H },          // directory, requests, clients, finance
+  'consult.write': { max: 240, windowMs: H },         // profile, offers, charges, entries
+  'consult.request': { max: 10, windowMs: 24 * H },   // a member's new requests per day
   // Admin
   'admin.gyms': { max: 300, windowMs: H },
   'data.admin': { max: 300, windowMs: H },            // ADMIN_DATA_VIEW reads

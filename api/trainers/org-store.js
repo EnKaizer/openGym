@@ -287,6 +287,26 @@ export function createOrgStore({ file, now = Date.now, leadMode = 'row' } = {}) 
         return { grant: t, lead };
       });
     },
+    /** A consultancy request both sides said yes to (trainers/consult-routes.js): the member gave
+     *  consent when sending it, the trainer accepting it is the confirmation, so the grant starts
+     *  active. A live connection to that trainer outside a gym is kept as it is. */
+    connectDirect({ memberId, trainerId, scopes, lang }) {
+      return mutate(o => {
+        if (trainerId === memberId) throw new OrgError(400, 'self', 'you cannot train yourself');
+        const already = o.grants.find(g => g.memberId === memberId && g.kind === 'trainer' && g.granteeId === trainerId && !g.gymId && g.status !== 'ended');
+        if (already) {
+          if (already.status === 'pending') { already.status = 'active'; already.updated = now(); }
+          return { grant: already, existed: true };
+        }
+        const tScopes = cleanScopes(scopes);
+        if (sharesNothing(tScopes)) throw new OrgError(400, 'nothing-shared', 'share at least one category');
+        const t = { id: id('gr_'), memberId, kind: 'trainer', granteeId: trainerId, gymId: null,
+          scopes: tScopes, status: 'active', via: 'consult', created: now(), updated: now() };
+        t.consentId = addConsent(o, consentRecord({ kind: 'trainer', memberId, subjectId: t.id, scopes: tScopes, lang, now: now() })).id;
+        o.grants.push(t);
+        return { grant: t, existed: false };
+      });
+    },
     /** The trainer confirms or turns down a pending connection. */
     answer(trainerId, grantId, yes) {
       return mutate(o => {

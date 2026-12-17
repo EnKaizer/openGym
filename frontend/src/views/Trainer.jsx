@@ -22,6 +22,8 @@ import { Section, Row, Button, SearchField, Segmented, Check, TextField, openSel
 import Icon from '../components/Icon.jsx'
 import TrainerMember, { Avatar, FlagPill } from '../components/TrainerMember.jsx'
 import { InviteSheet, GymCodeSheet, AssignSheet, CommentSheet, WeighSheet, WorkoutEditSheet, WorkoutAddSheet, MeasureSheet } from '../components/TrainerSheets.jsx'
+import { TrainerTabs, RequestsTab, FinanceTab, ProfileTab } from '../components/TrainerConsult.tsx'
+import { getRequests } from '../lib/consult.ts'
 
 // Held for this visit of the dashboard only (never stored): going from the list to a member and
 // back does not fetch the list again for a few seconds.
@@ -258,9 +260,38 @@ function Detail({ id, entry, onBack, reloadList }) {
 
 export default function TrainerPage() {
   const config = useStore(s => s.config)
+  const refreshConfig = useStore(s => s.refreshConfig)
+  const nav = useNavigate()
   if (!config) return <p className="muted small tr-pad">{t('Loading…')}</p>
-  if (!showsDashboard(config)) return <Navigate to="/home" replace />
-  return <Dashboard config={config} />
+  if (!showsDashboard(config)) {
+    // Not a trainer yet: where this server lets anyone become one, the sign-up (docs/TRAINERS.md, "Consultancy").
+    if (config.trainers?.on && config.trainers.consult?.signup === 'open') return <div className="tr-dash">
+      <div className="hdr"><div><h1>{t('Personal trainer')}</h1></div></div>
+      <ProfileTab signup onSaved={() => refreshConfig().then(() => nav('/trainer?tab=requests', { replace: true }))} />
+    </div>
+    return <Navigate to="/home" replace />
+  }
+  return <ConsultTabs config={config}><Dashboard config={config} /></ConsultTabs>
+}
+
+// Members (the dashboard as it was), requests, money and the public profile, on top of the screen.
+function ConsultTabs({ config, children }) {
+  const roles = trainerRoles(config)
+  const loc = useLocation()
+  const nav = useNavigate()
+  const { id } = useParams()
+  const tab = new URLSearchParams(loc.search).get('tab') || 'members'
+  const [count, setCount] = useState(0)
+  useEffect(() => { if (roles.trainer) getRequests().then(d => setCount(d.direct.filter(r => r.status === 'open').length)).catch(() => {}) }, [roles.trainer])
+  if (!roles.trainer || id || new URLSearchParams(loc.search).get('gym')) return children
+  const onTab = k => nav(k === 'members' ? '/trainer' : `/trainer?tab=${k}`, { replace: true })
+  return <div className="tr-dash">
+    <TrainerTabs tab={tab} onTab={onTab} requests={count} />
+    {tab === 'requests' ? <RequestsTab onCount={setCount} />
+      : tab === 'money' ? <FinanceTab />
+      : tab === 'profile' ? <ProfileTab />
+      : children}
+  </div>
 }
 
 function Dashboard({ config }) {

@@ -52,6 +52,8 @@ import { createOrgStore } from './trainers/org-store.js';
 import { trainerRoutes } from './trainers/routes.js';
 import { dashboardRoutes } from './trainers/dashboard-routes.js';
 import { createNotify } from './trainers/notify.js';
+import { createConsultStore } from './trainers/consult-store.js';
+import { consultRoutes } from './trainers/consult-routes.js';
 import { OrgError } from './trainers/org-store.js';
 import { nutritionSourceFrom } from './sources/nutrition.js';
 import { createPermissions } from './permissions.js';
@@ -111,6 +113,9 @@ const TRAINERS = /^(1|true|yes|on)$/i.test(process.env.TRAINERS || '');
 // How a gym lead gets to see a member: 'row' (own consent row, default), 'mirror' or 'none'
 // (api/trainers/scopes.js LEAD_MODES).
 const TRAINERS_LEAD_ACCESS = process.env.TRAINERS_LEAD_ACCESS || 'row';
+// Whether anyone may make themselves a personal trainer with a public profile ('open', the default
+// with TRAINERS on) or only people an admin made a trainer ('off'). docs/TRAINERS.md, "Consultancy".
+const CONSULT_SIGNUP = /^(0|false|no|off)$/i.test(process.env.CONSULT_SIGNUP || '') ? 'off' : 'open';
 // Whether the admin dashboard shows a member's workouts and weigh-ins (1.4.5: off by default).
 // Off, admins see counts only; on, every look is in the activity log and the member's sharing log.
 const ADMIN_DATA_VIEW = /^(1|true|yes|on)$/i.test(process.env.ADMIN_DATA_VIEW || '');
@@ -222,6 +227,8 @@ const isOwner = user => !!user && isAdmin(user) && user.id === ownerId();
 // Studios, roles and grants (org.json), each member's sharing log (share/<uid>.json), and the one
 // check every trainer, gym and library route asks (permissions.js).
 const org = createOrgStore({ file: path.join(DATA, 'org.json'), leadMode: TRAINERS_LEAD_ACCESS });
+// Online consultancy beside it (trainers/consult-store.js): profiles, requests, plans, charges.
+const consult = createConsultStore({ file: path.join(DATA, 'consult.json') });
 const shareLog = createShareLog({ dir: path.join(DATA, 'share'), keepDays: Math.max(0, +(process.env.SHARE_LOG_DAYS || 365) || 0) });
 const perms = createPermissions({
   org, userById: id => db.users.find(u => u.id === id) || null, isAdmin, isOwner,
@@ -1638,6 +1645,8 @@ function removeAccount(u) {
     shareLog.remove(u.id);
     shareLog.anonymize(members, u.id);
   } catch (e) { console.error('org: could not remove', u.id, e.message); }
+  // Their consultancy profile, requests and books; the other side keeps the money that changed hands.
+  try { consult.removeUser(u.id); } catch (e) { console.error('consult: could not remove', u.id, e.message); }
   // What they shared with the server stops being shared; copies others took stay theirs.
   try { library.removeUser(u.id); } catch (e) { console.error('library: could not withdraw items of', u.id, e.message); }
   saveDb();
@@ -2639,7 +2648,7 @@ const routes = {
       // Trainers and studios (docs/TRAINERS.md): only to a session and only when on, so the app
       // shows no trace of the feature anywhere else.
       // `roles` decides whether the app shows the trainer dashboard; every route checks again anyway.
-      ...(TRAINERS && readSession(req) ? { trainers: { on: true, leadAccess: org.leadMode, roles: trainerRolesOf(readSession(req).id) } } : {})
+      ...(TRAINERS && readSession(req) ? { trainers: { on: true, leadAccess: org.leadMode, roles: trainerRolesOf(readSession(req).id), consult: { signup: CONSULT_SIGNUP } } } : {})
     });
   },
 
@@ -3664,6 +3673,12 @@ const routes = {
   // trainers/routes.js. Every decision about another profile is permissions.js; with TRAINERS
   // off the routes answer 404 'trainers-off'.
   ...trainerApi.routes,
+  ...consultRoutes({
+    json, readBody, readSession, audit, org, consult, budgets, log: shareLog,
+    userById: id => db.users.find(u => u.id === id) || null,
+    on: () => TRAINERS, signup: () => CONSULT_SIGNUP,
+    state: { read: uid => readStateCached(uid) }
+  }).routes,
   ...dashboardRoutes({
     json, readBody, audit, origin: APP_ORIGIN, userById: id => db.users.find(u => u.id === id) || null,
     org, perms, log: shareLog, budgets, notify: trainerNotify, nutrition: NUTRITION, helpers: trainerApi.helpers,

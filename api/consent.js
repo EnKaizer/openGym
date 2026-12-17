@@ -18,6 +18,13 @@ export const CONSENT_TEXTS = {
     text: 'You are joining this gym. Its gym lead sees your name and the categories you mark here, never more than view. '
       + 'You can change this or leave the gym any time, and it stops working the moment you do.'
   },
+  consult: {
+    v: 1,
+    text: 'Your request and the form you filled in go to the trainer you picked. On the open board every trainer on this server can read them, without your name, until you choose one. '
+      + 'Your training summary goes with it only if you tick it. '
+      + 'When you and a trainer agree, you connect with them at the levels marked here, and a monthly plan is charged only after you accept its price. '
+      + 'You can cancel the request, change what you share or end the plan any time.'
+  },
   library: {
     v: 1,
     text: 'This is public to everyone on this server: everyone with an account here can see it, try it and copy it. Your name and the date go with it, always. '

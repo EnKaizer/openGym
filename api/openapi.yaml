@@ -5457,6 +5457,544 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
 
+  /api/consult/trainers:
+    get:
+      tags: [trainers]
+      operationId: consultTrainers
+      summary: 'The directory of personal trainers'
+      description: >-
+        Listed profiles of active trainers, without the caller. `q` searches name, city, bio and CREF; `spec` filters by a specialty.
+      responses:
+        '200':
+          description: Done.
+          content:
+            application/json:
+              schema: { type: object }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: Trainers are off on this server (`trainers-off`), or no such request, trainer, plan or charge.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/consult/trainer:
+    get:
+      tags: [trainers]
+      operationId: consultTrainer
+      summary: 'One trainer profile'
+      description: >-
+        `id` is the trainer's account id. With the current `consult` consent text and the default sharing levels for the request form.
+      responses:
+        '200':
+          description: Done.
+          content:
+            application/json:
+              schema: { type: object }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: Trainers are off on this server (`trainers-off`), or no such request, trainer, plan or charge.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/consult/me:
+    get:
+      tags: [trainers]
+      operationId: consultMe
+      summary: 'My trainer profile'
+      description: >-
+        `profile` is null before signing up. `canSignUp` says whether this server lets anyone become a trainer (`CONSULT_SIGNUP`).
+      responses:
+        '200':
+          description: Done.
+          content:
+            application/json:
+              schema: { type: object }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: Trainers are off on this server (`trainers-off`), or no such request, trainer, plan or charge.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+    post:
+      tags: [trainers]
+      operationId: consultSaveMe
+      summary: 'Save my trainer profile'
+      description: >-
+        Name, bio, CREF, city, online / in person, specialties, plans (name, kind monthly or once, priceCents), Pix key and listing. With `CONSULT_SIGNUP=open` the first save makes the caller a free trainer; otherwise 403 `signup-closed` for anyone an admin did not make a trainer. 400 `bad-pix` for a key that is no CPF, CNPJ, phone, e-mail or random key.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: { name: { type: string }, bio: { type: string }, cref: { type: string }, city: { type: string }, online: { type: boolean }, inPerson: { type: boolean }, specialties: { type: array, items: { type: string } }, plans: { type: array, items: { type: object } }, pixKey: { type: string }, pixName: { type: string }, pixCity: { type: string }, listed: { type: boolean }, accepting: { type: boolean } }
+      responses:
+        '200':
+          description: Done.
+          content:
+            application/json:
+              schema: { type: object }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: Trainers are off on this server (`trainers-off`), or no such request, trainer, plan or charge.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/consult/requests:
+    get:
+      tags: [trainers]
+      operationId: consultRequests
+      summary: 'The trainer: requests'
+      description: >-
+        `direct` (sent to me), `board` (open to every trainer, without the member's name until they choose) and `closed` (where my offer lapsed or won), with each request's intake form, the optional training summary and `parq` (a yes in the PAR-Q).
+      responses:
+        '200':
+          description: Done.
+          content:
+            application/json:
+              schema: { type: object }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: Trainers are off on this server (`trainers-off`), or no such request, trainer, plan or charge.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/consult/requests/propose:
+    post:
+      tags: [trainers]
+      operationId: consultPropose
+      summary: 'The trainer: offer a plan'
+      description: >-
+        An offer on a request sent to me or on the board: one of my plans (`planId`) or a name, `kind` and `priceCents`, and a message. A second offer replaces my first.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: { id: { type: string }, planId: { type: string }, name: { type: string }, kind: { type: string, enum: [monthly, once] }, priceCents: { type: integer }, message: { type: string } }
+      responses:
+        '200':
+          description: Done.
+          content:
+            application/json:
+              schema: { type: object }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: Trainers are off on this server (`trainers-off`), or no such request, trainer, plan or charge.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/consult/requests/withdraw:
+    post:
+      tags: [trainers]
+      operationId: consultWithdraw
+      summary: 'The trainer: take an offer back'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: { id: { type: string } }
+      responses:
+        '200':
+          description: Done.
+          content:
+            application/json:
+              schema: { type: object }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: Trainers are off on this server (`trainers-off`), or no such request, trainer, plan or charge.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/consult/requests/accept:
+    post:
+      tags: [trainers]
+      operationId: consultAccept
+      summary: 'The trainer: accept a request for a listed plan'
+      description: >-
+        Only for a request sent to me that names one of my plans: connects us at the levels the member ticked and starts the plan at its listed price. 409 `needs-offer` when it names no plan.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: { id: { type: string }, message: { type: string } }
+      responses:
+        '200':
+          description: Done.
+          content:
+            application/json:
+              schema: { type: object }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: Trainers are off on this server (`trainers-off`), or no such request, trainer, plan or charge.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/consult/requests/decline:
+    post:
+      tags: [trainers]
+      operationId: consultDecline
+      summary: 'The trainer: turn a request down'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: { id: { type: string }, note: { type: string } }
+      responses:
+        '200':
+          description: Done.
+          content:
+            application/json:
+              schema: { type: object }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: Trainers are off on this server (`trainers-off`), or no such request, trainer, plan or charge.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/consult/clients:
+    get:
+      tags: [trainers]
+      operationId: consultClients
+      summary: 'The trainer: plans and charges per client'
+      description: >-
+        Every client with their plans and charges (charges for the months since are made on this read), plus everyone connected to me, to offer a plan to. A plan whose connection ended ends too.
+      responses:
+        '200':
+          description: Done.
+          content:
+            application/json:
+              schema: { type: object }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: Trainers are off on this server (`trainers-off`), or no such request, trainer, plan or charge.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/consult/plans/offer:
+    post:
+      tags: [trainers]
+      operationId: consultOfferPlan
+      summary: 'The trainer: offer a plan to a connected member'
+      description: >-
+        It starts when the member accepts (`/api/consult/plans/answer`). 404 `no-member` without an active connection; 409 `already-subscribed`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: { memberId: { type: string }, name: { type: string }, kind: { type: string }, priceCents: { type: integer }, dueDay: { type: integer, minimum: 1, maximum: 31 } }
+      responses:
+        '200':
+          description: Done.
+          content:
+            application/json:
+              schema: { type: object }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: Trainers are off on this server (`trainers-off`), or no such request, trainer, plan or charge.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/consult/plans/update:
+    post:
+      tags: [trainers]
+      operationId: consultUpdatePlan
+      summary: 'The trainer: change a plan'
+      description: >-
+        Price and name count from the next charge; `status` active, paused (months while paused are not billed) or ended.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: { id: { type: string }, priceCents: { type: integer }, dueDay: { type: integer }, name: { type: string }, status: { type: string, enum: [active, paused, ended] } }
+      responses:
+        '200':
+          description: Done.
+          content:
+            application/json:
+              schema: { type: object }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: Trainers are off on this server (`trainers-off`), or no such request, trainer, plan or charge.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/consult/charges/mark:
+    post:
+      tags: [trainers]
+      operationId: consultMarkCharge
+      summary: 'The trainer: mark a charge'
+      description: >-
+        `paid` (with `method` and an optional `paidOn` date), `open` again, or `waived`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: { id: { type: string }, status: { type: string, enum: [open, paid, waived] }, method: { type: string, enum: [pix, cash, card, transfer, other] }, paidOn: { type: string, format: date } }
+      responses:
+        '200':
+          description: Done.
+          content:
+            application/json:
+              schema: { type: object }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: Trainers are off on this server (`trainers-off`), or no such request, trainer, plan or charge.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/consult/finance:
+    get:
+      tags: [trainers]
+      operationId: consultFinance
+      summary: 'The trainer: money'
+      description: >-
+        Received this month (charges paid plus other income), expenses and profit, to receive, late, claimed by members, monthly recurring revenue, clients, average ticket, plans ended in 30 days, by plan, and `months` (3 to 24, default 6) month by month. Plus the charges and entries.
+      responses:
+        '200':
+          description: Done.
+          content:
+            application/json:
+              schema: { type: object }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: Trainers are off on this server (`trainers-off`), or no such request, trainer, plan or charge.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/consult/entries:
+    post:
+      tags: [trainers]
+      operationId: consultAddEntry
+      summary: 'The trainer: another income or an expense'
+      description: >-
+        { kind: income or expense, amountCents, label, date }.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: { kind: { type: string, enum: [income, expense] }, amountCents: { type: integer }, label: { type: string }, date: { type: string, format: date } }
+      responses:
+        '200':
+          description: Done.
+          content:
+            application/json:
+              schema: { type: object }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: Trainers are off on this server (`trainers-off`), or no such request, trainer, plan or charge.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/consult/entries/remove:
+    post:
+      tags: [trainers]
+      operationId: consultRemoveEntry
+      summary: 'The trainer: remove an entry'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: { id: { type: string } }
+      responses:
+        '200':
+          description: Done.
+          content:
+            application/json:
+              schema: { type: object }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: Trainers are off on this server (`trainers-off`), or no such request, trainer, plan or charge.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/consult/mine:
+    get:
+      tags: [trainers]
+      operationId: consultMine
+      summary: 'The member: my requests, plans and charges'
+      description: >-
+        Requests with their open offers, plans with the trainer, and charges; an open charge carries `pix`, the Pix copy-and-paste code (BR Code) to the trainer's key for its amount, when the trainer has a key.
+      responses:
+        '200':
+          description: Done.
+          content:
+            application/json:
+              schema: { type: object }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: Trainers are off on this server (`trainers-off`), or no such request, trainer, plan or charge.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/consult/request:
+    post:
+      tags: [trainers]
+      operationId: consultRequest
+      summary: 'The member: ask for a workout or a plan'
+      description: >-
+        To a trainer (`trainerId`, optionally one of their plans) or, without one, the open board. Carries the intake form (goal, level, days, minutes, place, equipment, age, sex, height, weight, injuries, conditions, medication, PAR-Q, preferences, message), the sharing levels for when we connect, the current `consult` consent (409 `consent-outdated`) and, with `withHistory`, a summary of my training. At most 5 open, 10 a day.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: { trainerId: { type: string }, planId: { type: string }, form: { type: object }, scopes: { type: object }, withHistory: { type: boolean }, consent: { type: object }, lang: { type: string } }
+      responses:
+        '200':
+          description: Done.
+          content:
+            application/json:
+              schema: { type: object }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: Trainers are off on this server (`trainers-off`), or no such request, trainer, plan or charge.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/consult/request/cancel:
+    post:
+      tags: [trainers]
+      operationId: consultCancelRequest
+      summary: 'The member: cancel a request'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: { id: { type: string } }
+      responses:
+        '200':
+          description: Done.
+          content:
+            application/json:
+              schema: { type: object }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: Trainers are off on this server (`trainers-off`), or no such request, trainer, plan or charge.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/consult/request/choose:
+    post:
+      tags: [trainers]
+      operationId: consultChoose
+      summary: 'The member: take an offer'
+      description: >-
+        Connects me with that trainer at the levels of the request and starts the plan at the offered price; the other offers lapse.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: { id: { type: string }, offerId: { type: string } }
+      responses:
+        '200':
+          description: Done.
+          content:
+            application/json:
+              schema: { type: object }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: Trainers are off on this server (`trainers-off`), or no such request, trainer, plan or charge.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/consult/plans/answer:
+    post:
+      tags: [trainers]
+      operationId: consultAnswerPlan
+      summary: 'The member: take or leave an offered plan'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: { id: { type: string }, accept: { type: boolean } }
+      responses:
+        '200':
+          description: Done.
+          content:
+            application/json:
+              schema: { type: object }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: Trainers are off on this server (`trainers-off`), or no such request, trainer, plan or charge.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/consult/plans/cancel:
+    post:
+      tags: [trainers]
+      operationId: consultCancelPlan
+      summary: 'The member: end my plan'
+      description: >-
+        No more charges after today; charges already made stay.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: { id: { type: string } }
+      responses:
+        '200':
+          description: Done.
+          content:
+            application/json:
+              schema: { type: object }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: Trainers are off on this server (`trainers-off`), or no such request, trainer, plan or charge.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/consult/charges/claim:
+    post:
+      tags: [trainers]
+      operationId: consultClaim
+      summary: 'The member: I paid'
+      description: >-
+        The charge shows as claimed until the trainer marks it paid.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: { id: { type: string } }
+      responses:
+        '200':
+          description: Done.
+          content:
+            application/json:
+              schema: { type: object }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: Trainers are off on this server (`trainers-off`), or no such request, trainer, plan or charge.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
   /api/trainer/assign:
     post:
       tags: [trainers]

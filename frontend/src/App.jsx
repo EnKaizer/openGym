@@ -101,6 +101,8 @@ const Journal = lazyView(() => import('./views/Journal.jsx'))
 const ProgressPhotos = lazyView(() => import('./views/ProgressPhotos.jsx'))
 // The trainer dashboard (docs/TRAINERS.md): only for sessions that train someone or lead a gym.
 const Trainer = lazyView(() => import('./views/Trainer.jsx'))
+// Online consultancy, the member's side (docs/TRAINERS.md, "Consultancy"): find a trainer, ask, pay.
+const Personal = lazyView(() => import('./views/Personal.tsx'))
 // The tabs and screens past Home (Stats, History, the Library, Settings, ...) as well: a start
 // only needs Home, and these are fetched right behind it the same way.
 const CheckIn = lazyView(() => import('./views/CheckIn.jsx'))
@@ -443,6 +445,9 @@ function Shell() {
       {/* The dashboard decides for itself once the config is in, so a deep link survives the boot. */}
       {user && <Route path="/trainer" element={<Trainer />} />}
       {user && <Route path="/trainer/m/:id" element={<Trainer />} />}
+      <Route path="/personal" element={<Personal />} />
+      <Route path="/personal/t/:id" element={<Personal />} />
+      <Route path="/personal/ask" element={<Personal />} />
       <Route path="*" element={<Navigate to="/home" replace />} />
     </Routes>
   ))
